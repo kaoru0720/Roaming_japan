@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三頁整合 — 日本流浪筆記・溫泉探索・日本47都道府縣代表神社巡禮手冊</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <script>
+    // 合併三個原始頁面的 Tailwind 自訂色票與字體設定
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            washi: '#faf6ef',
+            steam: '#f2ece1',
+            hinoki: '#c8a982',
+            hinokiLight: '#e3d3bc',
+            indigoDeep: '#1d3557',
+            indigoSoft: '#3a5a80',
+            sumi: '#2b2d42',
+            momiji: '#c84b31',
+            matcha: '#4a6b53',
+            amberGold: '#d97706',
+            torii: { 50: '#fff1f0', 100: '#ffe0de', 500: '#e63928', 600: '#c82818', 700: '#a61e11', 800: '#891b11' },
+            'washi-shrine': { 50: '#fcfaf5', 100: '#f7f3e8', 200: '#ede4d0', 300: '#dfd0b2' },
+            ink: { 700: '#3f3b37', 800: '#292522', 900: '#1a1715' }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+            serif: ['"Noto Serif TC"', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* ========== 頁面 1 (code_artifact (1).html) 作用域樣式 ========== */
+    .page1-scope {
+      background-color: #faf6ef;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(186, 230, 253, 0.45), transparent 40%),
+        radial-gradient(circle at 88% 18%, rgba(254, 215, 215, 0.35), transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(253, 230, 138, 0.25), transparent 45%);
+    }
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.5); }
+      50% { box-shadow: 0 0 0 5px rgba(225, 29, 72, 0); }
+    }
+    .callout-ring {
+      animation: pulseRing 2.2s infinite;
+    }
+
+    /* ========== 頁面 2 (code_artifact (2).html) 作用域樣式 ========== */
+    .page2-scope {
+      --bg-page: #F5F3EE;
+      --bg-card: #FAF9F6;
+      --bg-subtle: #EFEBE2;
+      --ink-primary: #231F20;
+      --ink-secondary: #6E675F;
+      --ink-muted: #9E968C;
+      --accent: #C84B31;
+      --accent-soft: #FDF1EE;
+      --border-hairline: #E5E0D8;
+      --contour-ink: #4A4845;
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page2-scope .font-serif-title {
+      font-family: Georgia, "Times New Roman", "Noto Serif TC", serif;
+    }
+
+    /* 紅色圓形編號標記 (Hotspot Pin) */
+    .page2-scope .hotspot-pin {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      background-color: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ffffff;
+      box-shadow: 0 3px 10px rgba(200, 75, 49, 0.45);
+      cursor: pointer;
+      z-index: 20;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+      transform: translate(-50%, -50%);
+      user-select: none;
+    }
+
+    .page2-scope .hotspot-pin:hover,
+    .page2-scope .hotspot-pin.is-active {
+      transform: translate(-50%, -50%) scale(1.24);
+      background-color: #231F20;
+      box-shadow: 0 0 0 5px rgba(200, 75, 49, 0.28), 0 6px 16px rgba(35, 31, 32, 0.35);
+      z-index: 30;
+    }
+
+    /* 模擬 UI 內被標記區域的同步高亮框 */
+    .page2-scope .mock-region {
+      transition: outline-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      border-radius: 8px;
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+    }
+
+    .page2-scope .mock-region.is-active {
+      outline: 2px solid var(--accent);
+      box-shadow: 0 0 0 4px rgba(200, 75, 49, 0.16);
+    }
+
+    /* 右側說明項目 */
+    .page2-scope .step-item {
+      border: 1px solid var(--border-hairline);
+      background-color: #ffffff;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .page2-scope .step-item:hover {
+      border-color: #d3cbc0;
+      background-color: #fdfcfb;
+    }
+
+    .page2-scope .step-item.is-active {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      box-shadow: 0 4px 14px rgba(200, 75, 49, 0.10);
+      transform: translateX(3px);
+    }
+
+    .page2-scope .step-badge {
+      background-color: var(--bg-subtle);
+      color: var(--ink-primary);
+      transition: all 0.2s ease;
+    }
+
+    .page2-scope .step-item.is-active .step-badge {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* 擬真視窗外框 */
+    .page2-scope .mock-window {
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      box-shadow: 0 12px 30px rgba(35, 31, 32, 0.08);
+      overflow: hidden;
+    }
+
+    .page2-scope .mock-window-bar {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* 頂部膠囊按鈕 */
+    .page2-scope .nav-pill {
+      transition: all 0.18s ease;
+    }
+
+    .page2-scope .nav-pill:hover {
+      background-color: var(--ink-primary);
+      color: #ffffff;
+      border-color: var(--ink-primary);
+    }
+
+    /* 捲動偏移，避免被 sticky 導覽列遮擋 */
+    .page2-scope .module-section {
+      scroll-margin-top: 84px;
+    }
+
+    /* ========== 頁面 3 (code_artifact.html) 作用域樣式 ========== */
+    .page3-scope {
+      background-color: #fcfaf5;
+      color: #292522;
+      background-image: radial-gradient(#dfd0b2 0.65px, transparent 0.65px);
+      background-size: 20px 20px;
+    }
+    .page3-scope .callout-pin {
+      box-shadow: 0 4px 12px rgba(200, 40, 24, 0.45);
+      animation: pulse-ring 2.2s infinite;
+    }
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(200, 40, 24, 0.55); }
+      70% { box-shadow: 0 0 0 8px rgba(200, 40, 24, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(200, 40, 24, 0); }
+    }
+    .page3-scope .goshuin-mini {
+      border: 2px solid #c82818;
+      color: #c82818;
+      transform: rotate(-10deg);
+      font-family: "Noto Serif TC", serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- ==================== 整合導覽列（僅用於切換三個原網頁區塊） ==================== -->
+  <nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm" aria-label="三個網頁區塊導覽">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-center gap-2">
+      <a href="#merged-page-2" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-[#231F20] text-white hover:opacity-90 transition">1. 日本流浪筆記</a>
+      <a href="#merged-page-1" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-[#3a7ca5] text-white hover:opacity-90 transition">2. 溫泉探索</a>
+      <a href="#merged-page-3" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-[#c82818] text-white hover:opacity-90 transition">3. 日本47都道府縣代表神社巡禮手冊</a>
+    </div>
+  </nav>
+
+  <!-- ==================== 網頁 2（已對調為第 1 區）：code_artifact (2).html ==================== -->
+  <div id="merged-page-2" class="page2-scope min-h-screen antialiased">
+
+    <!-- ==================== 頂部固定導覽列 ==================== -->
+    <header class="sticky top-12 z-40 bg-[#FAF9F6]/95 backdrop-blur-md border-b border-[#E5E0D8]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-8 h-8 rounded-lg bg-[#231F20] text-white flex items-center justify-center text-sm font-bold flex-shrink-0">旅</span>
+          <span class="font-serif-title font-bold text-base sm:text-lg tracking-wider text-[#231F20] truncate">日本流浪筆記</span>
+        </div>
+        <div class="text-xs sm:text-sm font-medium text-[#6E675F] whitespace-nowrap hidden sm:block">
+          互動式功能指南 · 點擊或滑過編號同步對照
+        </div>
+        <a href="#module-1" class="px-3 py-1.5 rounded-lg bg-[#C84B31] text-white text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-[#b13f28] transition">
+          開始瀏覽
+        </a>
+      </div>
+    </header>
+
+    <!-- ==================== 主視覺 Hero 與快速跳轉膠囊 ==================== -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-8 sm:pt-14 sm:pb-10 text-center">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#EFEBE2] border border-[#E5E0D8] text-xs font-semibold text-[#6E675F] mb-4">
+        <span>🗺️ 47 都道府縣</span>
+        <span>•</span>
+        <span>🏯 雙百名城</span>
+        <span>•</span>
+        <span>🛍️ 常用採購資料庫</span>
+      </div>
+      <h1 class="font-serif-title text-2xl sm:text-4xl font-bold tracking-wide text-[#231F20] leading-tight">
+        《日本流浪筆記》功能指南與操作導覽
+      </h1>
+      <p class="mt-3 text-sm sm:text-base text-[#6E675F] max-w-2xl mx-auto leading-relaxed">
+        日本 47 都道府縣旅遊足跡拼貼地圖 · 完整功能架構與介面操作指示
+      </p>
+
+      <!-- 快速跳轉膠囊按鈕 -->
+      <nav class="mt-7 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5" aria-label="功能模組快速跳轉">
+        <a href="#module-1" class="nav-pill px-3.5 py-2 rounded-full bg-[#FAF9F6] border border-[#E5E0D8] text-xs sm:text-sm font-semibold text-[#231F20] shadow-sm">① 拼貼地圖</a>
+        <a href="#module-2" class="nav-pill px-3.5 py-2 rounded-full bg-[#FAF9F6] border border-[#E5E0D8] text-xs sm:text-sm font-semibold text-[#231F20] shadow-sm">② 照片輪廓剪裁</a>
+        <a href="#module-3" class="nav-pill px-3.5 py-2 rounded-full bg-[#FAF9F6] border border-[#E5E0D8] text-xs sm:text-sm font-semibold text-[#231F20] shadow-sm">③ 相簿與旅途記帳</a>
+        <a href="#module-4" class="nav-pill px-3.5 py-2 rounded-full bg-[#FAF9F6] border border-[#E5E0D8] text-xs sm:text-sm font-semibold text-[#231F20] shadow-sm">④ 雙百名城攻略</a>
+        <a href="#module-5" class="nav-pill px-3.5 py-2 rounded-full bg-[#FAF9F6] border border-[#E5E0D8] text-xs sm:text-sm font-semibold text-[#231F20] shadow-sm">⑤ 常用採購資料庫</a>
+        <a href="#module-6" class="nav-pill px-3.5 py-2 rounded-full bg-[#FAF9F6] border border-[#E5E0D8] text-xs sm:text-sm font-semibold text-[#231F20] shadow-sm">⑥ 智慧備份與還原</a>
+      </nav>
+    </section>
+
+    <!-- ==================== 六大核心模組卡片容器 ==================== -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 pb-20 space-y-8 sm:space-y-12">
+
+      <!-- ==================== 模組 ①：互動式 47 都道府縣拼貼地圖與列表 ==================== -->
+      <section id="module-1" class="module-section bg-[#FAF9F6] border border-[#E5E0D8] rounded-2xl p-5 sm:p-7 shadow-sm" data-module="m1">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-4 border-b border-[#E5E0D8]">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-full bg-[#C84B31] text-white font-bold text-sm flex items-center justify-center flex-shrink-0">①</span>
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-[#231F20]">互動式 47 都道府縣拼貼地圖與列表</h2>
+              <p class="text-xs sm:text-sm text-[#6E675F]">主畫面導覽、縮放平移、制縣程度統計與景點反查</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-[#EFEBE2] text-[#6E675F] text-xs font-semibold">主畫面入口</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- 左側：模擬 UI 截圖 -->
+          <div class="lg:col-span-7 relative">
+            <div class="mock-window">
+              <!-- 模擬頂部列 -->
+              <div class="mock-window-bar">
+                <div class="mock-region px-2 py-1 font-serif-title font-bold text-sm text-[#231F20]" data-sync="m1-1">
+                  日本流浪筆記
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <div class="mock-region px-2.5 py-1 rounded-md border border-[#E5E0D8] bg-white text-[11px] font-semibold text-[#231F20] whitespace-nowrap" data-sync="m1-3">
+                    📋 47 都道府縣列表
+                  </div>
+                  <div class="px-2.5 py-1 rounded-md bg-[#231F20] text-white text-[11px] font-semibold whitespace-nowrap">
+                    ⚙️ 功能列表 ▾
+                  </div>
+                </div>
+              </div>
+
+              <!-- 模擬地圖舞台 -->
+              <div class="relative bg-[#F5F3EE] h-[290px] sm:h-[320px] p-4 overflow-hidden">
+                <!-- 日本簡約拼貼地圖 SVG 示意 -->
+                <div class="mock-region w-full h-full flex items-center justify-center" data-sync="m1-2">
+                  <svg viewBox="0 0 360 280" class="w-full h-full max-w-[360px]" aria-label="日本拼貼地圖示意">
+                    <!-- 沖繩與石垣島插框 -->
+                    <rect x="16" y="88" width="52" height="58" rx="8" fill="#FAF9F6" stroke="#D6CFC3" stroke-width="1.2" />
+                    <path d="M36,104 L46,100 L50,112 L40,126 L32,122 Z" fill="#3A8891" stroke="#F5F3EE" stroke-width="1" />
+                    <text x="42" y="139" text-anchor="middle" font-size="7" font-weight="700" fill="#6E675F">沖繩</text>
+
+                    <rect x="74" y="88" width="44" height="58" rx="8" fill="#FAF9F6" stroke="#D6CFC3" stroke-width="1.2" />
+                    <path d="M88,112 L102,106 L106,118 L92,124 Z" fill="#D6D3CB" stroke="#F5F3EE" stroke-width="1" />
+                    <text x="96" y="139" text-anchor="middle" font-size="7" font-weight="700" fill="#6E675F">石垣島</text>
+
+                    <!-- 北海道 -->
+                    <path d="M236,18 L272,14 L298,28 L314,22 L310,38 L294,48 L286,66 L262,62 L248,74 L232,68 L224,50 L236,38 Z" fill="#2D5D8C" stroke="#F5F3EE" stroke-width="1.4" />
+                    <text x="268" y="45" text-anchor="middle" font-size="8.5" font-weight="700" fill="#ffffff">北海道</text>
+
+                    <!-- 東北 -->
+                    <path d="M238,84 L268,82 L274,116 L264,148 L236,146 L232,114 Z" fill="#D6D3CB" stroke="#F5F3EE" stroke-width="1.2" />
+                    <path d="M236,116 L268,116 L266,148 L236,146 Z" fill="#E39B28" stroke="#F5F3EE" stroke-width="1.2" />
+
+                    <!-- 關東・中部 -->
+                    <path d="M198,144 L236,144 L258,150 L262,188 L232,198 L206,192 L192,172 Z" fill="#C84B31" stroke="#F5F3EE" stroke-width="1.2" />
+                    <text x="234" y="176" text-anchor="middle" font-size="8" font-weight="700" fill="#ffffff">東京</text>
+                    <path d="M168,156 L198,144 L206,192 L182,202 L162,188 Z" fill="#7C9A46" stroke="#F5F3EE" stroke-width="1.2" />
+
+                    <!-- 近畿・中國 -->
+                    <path d="M138,168 L168,156 L176,198 L152,216 L132,202 Z" fill="#C84B31" stroke="#F5F3EE" stroke-width="1.2" />
+                    <text x="155" y="188" text-anchor="middle" font-size="7.5" font-weight="700" fill="#ffffff">京都</text>
+                    <path d="M98,184 L138,168 L136,204 L96,214 Z" fill="#D6D3CB" stroke="#F5F3EE" stroke-width="1.2" />
+
+                    <!-- 四國 -->
+                    <path d="M108,220 L144,214 L148,236 L112,242 Z" fill="#E06D53" stroke="#F5F3EE" stroke-width="1.2" />
+
+                    <!-- 九州 -->
+                    <path d="M62,212 L94,206 L98,248 L74,264 L54,244 Z" fill="#2E6F52" stroke="#F5F3EE" stroke-width="1.2" />
+                    <text x="77" y="236" text-anchor="middle" font-size="7.5" font-weight="700" fill="#ffffff">福岡</text>
+                  </svg>
+                </div>
+
+                <!-- 右上角縮放鈕示意 -->
+                <div class="absolute top-3 right-3 flex flex-col gap-1">
+                  <span class="w-7 h-7 rounded bg-white/90 border border-[#E5E0D8] text-xs font-bold flex items-center justify-center shadow-sm">+</span>
+                  <span class="w-7 h-7 rounded bg-white/90 border border-[#E5E0D8] text-xs font-bold flex items-center justify-center shadow-sm">−</span>
+                  <span class="w-7 h-7 rounded bg-white/90 border border-[#E5E0D8] text-[9px] font-semibold flex items-center justify-center shadow-sm">重設</span>
+                </div>
+
+                <!-- 右下角制縣程度統計卡示意 -->
+                <div class="mock-region absolute right-3 bottom-3 w-40 bg-[#FAF9F6]/95 border border-[#E5E0D8] rounded-xl p-2.5 shadow-md" data-sync="m1-4">
+                  <div class="flex items-center justify-between text-[11px] font-bold text-[#231F20]">
+                    <span>制縣程度</span>
+                    <span class="text-[#6E675F]">▾</span>
+                  </div>
+                  <div class="flex items-baseline justify-between mt-1">
+                    <span class="font-serif-title text-lg font-extrabold text-[#C84B31]">34.5%</span>
+                    <span class="text-[10px] font-semibold text-[#6E675F]">16.2 / 47</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-[#EFEBE2] overflow-hidden mt-1 mb-2">
+                    <div class="h-full w-[35%] bg-[#C84B31] rounded-full"></div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px] text-[#6E675F]">
+                    <div>長居：<strong class="text-[#231F20]">1</strong></div>
+                    <div>宿泊：<strong class="text-[#231F20]">4</strong></div>
+                    <div>訪問：<strong class="text-[#231F20]">6</strong></div>
+                    <div>路過：<strong class="text-[#231F20]">2</strong></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 紅色圓形編號標記 -->
+            <button type="button" class="hotspot-pin" style="top: 6%; left: 18%;" data-sync="m1-1" title="點擊標題自訂名稱">1</button>
+            <button type="button" class="hotspot-pin" style="top: 46%; left: 46%;" data-sync="m1-2" title="雙指縮放平移地圖">2</button>
+            <button type="button" class="hotspot-pin" style="top: 6%; left: 66%;" data-sync="m1-3" title="47 都道府縣列表">3</button>
+            <button type="button" class="hotspot-pin" style="top: 76%; left: 74%;" data-sync="m1-4" title="制縣程度統計卡">4</button>
+          </div>
+
+          <!-- 右側：編號操作指示清單 -->
+          <div class="lg:col-span-5 space-y-3">
+            <div class="step-item rounded-xl p-3.5 flex gap-3 items-start" data-sync="m1-1">
+              <span class="step-badge w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
+              <div>
+                <h3 class="text-sm font-bold text-[#231F20]">點擊標題自訂名稱與海報標題</h3>
+                <p class="text-xs text-[#6E675F] mt-1 leading-relaxed">點擊左上角「日本流浪筆記」即可更改主畫面與匯出 PNG 海報的專屬標題。</p>
+              </div>
+            </div>
+
+            <div class="step-item rounded-xl p-3.5 flex gap-3 items-start" data-sync="m1-2">
+              <span class="step-badge w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
+              <div>
+                <h3 class="text-sm font-bold text-[#231F20]">雙指縮放平移地圖，放大顯示地名</h3>
+                <p class="text-xs text-[#6E675F] mt-1 leading-relaxed">支援滑鼠滾輪、手機雙指縮放與拖曳平移；放大至一定比例後會自動浮現各都道府縣名稱。</p>
+              </div>
+            </div>
+
+            <div class="step-item rounded-xl p-3.5 flex gap-3 items-start" data-sync="m1-3">
+              <span class="step-badge w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
+              <div>
+                <h3 class="text-sm font-bold text-[#231F20]">47 都道府縣列表與景點反查</h3>
+                <p class="text-xs text-[#6E675F] mt-1 leading-relaxed">可依八大地區篩選「全部／已造訪／未造訪」，並搜尋景點反查縣市；找不到時還能直接新增「自訂景點」。</p>
+              </div>
+            </div>
+
+            <div class="step-item rounded-xl p-3.5 flex gap-3 items-start" data-sync="m1-4">
+              <span class="step-badge w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">4</span>
+              <div>
+                <h3 class="text-sm font-bold text-[#231F20]">制縣程度統計卡即時加總</h3>
+                <p class="text-xs text-[#6E675F] mt-1 leading-relaxed">可隨時收合／展開，依長居 1.0、宿泊 0.8、訪問 0.5、路過 0.1 自動計算達成百分比。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 模組 ②：照片輪廓拼貼與和風純色上色 ==================== -->
+      <section id="module-2" class="module-section bg-[#FAF9F6] border border-[#E5E0D8] rounded-2xl p-5 sm:p-7 shadow-sm" data-module="m2">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-4 border-b border-[#E5E0D8]">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-full bg-[#C84B31] text-white font-bold text-sm flex items-center justify-center flex-shrink-0">②</span>
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-[#231F20]">照片輪廓拼貼與和風純色上色</h2>
+              <p class="text-xs sm:text-sm text-[#6E675F]">北海道編輯視窗、黑灰色輪廓描邊 (#4A4845) 與 12 種和風色盤</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-[#EFEBE2] text-[#6E675F] text-xs font-semibold">點擊任一縣市開啟</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- 左側：模擬 UI 截圖 -->
+          <div class="lg:col-span-7 relative">
+            <div class="mock-window bg-[#FAF9F6]">
+              <div class="mock-window-bar">
+                <div>
+                  <div class="font-bold text-sm text-[#231F20]">北海道 (北海道)</div>
+                  <div class="text-[10px] text-[#9E968C]">北海道地區 • JIS 01 • Hokkaido</div>
+                </div>
+                <span class="w-6 h-6 rounded-full border border-[#E5E0D8] bg-white text-[10px] flex items-center justify-center text-[#6E675F]">✕</span>
+              </div>
+
+              <div class="p-3.5 space-y-3">
+                <!-- 2x2 分頁切換 -->
+                <div class="mock-region grid grid-cols-2 gap-1.5 p-1.5 rounded-xl bg-[#EFEBE2] border border-[#E5E0D8]" data-sync="m2-3">
+                  <div class="py-1.5 rounded-lg bg-white shadow-sm text-[11px] font-bold text-[#231F20] text-center">📷 照片輪廓拼貼</div>
+                  <div class="py-1.5 rounded-lg text-[11px] font-semibold text-[#6E675F] text-center">🎨 和風純色上色</div>
+                  <div class="py-1.5 rounded-lg text-[11px] font-semibold text-[#6E675F] text-center">📚 相簿</div>
+                  <div class="py-1.5 rounded-lg text-[11px] font-semibold text-[#6E675F] text-center">🧭 旅途</div>
+                </div>
+
+                <!-- 北海道輪廓預覽框（沉穩黑灰色框線 #4A4845） -->
+                <div class="mock-region bg-white border border-[#E5E0D8] rounded-xl p-3 space-y-2.5" data-sync="m2-1">
+                  <div class="relative w-full h-[142px] rounded-xl border border-dashed border-[#d8d1c5] bg-gradient-to-br from-[#FAF9F6] to-[#F1ECE3] flex items-center justify-center overflow-hidden">
+                    <svg viewBox="0 0 220 130" class="w-52 h-32" aria-label="北海道黑灰外框預覽">
+                      <defs>
+                        <clipPath id="hok-clip-demo">
+                          <path d="M58,28 L108,14 L152,32 L178,24 L172,46 L146,60 L134,88 L102,82 L82,102 L58,92 L46,66 L62,50 Z" />
+                        </clipPath>
+                        <linearGradient id="hok-photo-grad" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%" stop-color="#2D5D8C" />
+                          <stop offset="60%" stop-color="#3A8891" />
+                          <stop offset="100%" stop-color="#E39B28" />
+                        </linearGradient>
+                      </defs>
+                      <!-- 模擬旅遊照片填入輪廓 -->
+                      <g clip-path="url(#hok-clip-demo)">
+                        <rect x="0" y="0" width="220" height="130" fill="url(#hok-photo-grad)" />
+                        <circle cx="130" cy="40" r="14" fill="rgba(255,255,255,0.35)" />
+                        <path d="M30,85 L75,55 L115,82 L155,48 L195,88 L195,120 L30,120 Z" fill="rgba(35,31,32,0.28)" />
+                      </g>
+                      <!-- 黑灰色外框線 #4A4845 -->
+                      <path d="M58,28 L108,14 L152,32 L178,24 L172,46 L146,60 L134,88 L102,82 L82,102 L58,92 L46,66 L62,50 Z" fill="none" stroke="#4A4845" stroke-width="2.2" stroke-linejoin="round" />
+                    </svg>
+                  </div>
+
+                  <!-- 按鈕列 -->
+                  <div class="flex items-center justify-center gap-2">
+                    <span class="px-3 py-1 rounded-md bg-[#231F20] text-white text-[11px] font-semibold">📁 選擇旅遊照片</span>
+                    <span class="px-3 py-1 rounded-md bg-[#FAF9F6] border border-[#E5E0D8] text-[#231F20] text-[11px] font-semibold">置中構圖</span>
+                  </div>
+
+                  <!-- 滑桿微調區 -->
+                  <div class="mock-region space-y-1.5 pt-1" data-sync="m2-2">
+                    <div class="grid grid-cols-12 items-center gap-2 text-[10px] text-[#6E675F]">
+                      <span class="col-span-3">照片縮放</span>
+                      <div class="col-span-7 h-1.5 rounded-full bg-[#e2dcd2] relative">
+                        <div class="w-3.5 h-3.5 rounded-full bg-[#C84B31] border-2 border-white shadow absolute top-1/2 -translate-y-1/2 left-[32%]"></div>
+                      </div>
+                      <span class="col-span-2 text-right font-bold text-[#231F20]">1.15x</span>
+                    </div>
+                    <div class="grid grid-cols-12 items-center gap-2 text-[10px] text-[#6E675F]">
+                      <span class="col-span-3">水平位置</span>
+                      <div class="col-span-7 h-1.5 rounded-full bg-[#e2dcd2] relative">
+                        <div class="w-3.5 h-3.5 rounded-full bg-[#C84B31] border-2 border-white shadow absolute top-1/2 -translate-y-1/2 left-[50%] -translate-x-1/2"></div>
+                      </div>
+                      <span class="col-span-2 text-right font-bold text-[#231F20]">0%</span>
+                    </div>
+                    <div class="grid grid-cols-12 items-center gap-2 text-[10px] text-[#6E675F]">
+                      <span class="col-span-3">垂直位置</span>
+                      <div class="col-span-7 h-1.5 rounded-full bg-[#e2dcd2] relative">
+                        <div class="w-3.5 h-3.5 rounded-full bg-[#C84B31] border-2 border-white shadow absolute top-1/2 -translate-y-1/2 left-[50%] -translate-x-1/2"></div>
+                      </div>
+                      <span class="col-span-2 text-right font-bold text-[#231F20]">0%</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 成果選擇卡 -->
+                <div class="grid grid-cols-4 gap-1.5">
+                  <div class="p-1.5 rounded-lg border border-[#E5E0D8] bg-white text-center text-[10px]">
+                    <div class="font-bold text-[#231F20]">長居</div>
+                    <div class="text-[#9E968C]">1.0</div>
+                  </div>
+                  <div class="p-1.5 rounded-lg border-2 border-[#C84B31] bg-[#FDF1EE] text-center text-[10px]">
+                    <div class="font-bold text-[#231F20]">宿泊</div>
+                    <div class="text-[#C84B31] font-bold">0.8</div>
+                  </div>
+                  <div class="p-1.5 rounded-lg border border-[#E5E0D8] bg-white text-center text-[10px]">
+                    <div class="font-bold text-[#231F20]">訪問</div>
+                    <div class="text-[#9E968C]">0.5</div>
+                  </div>
+                  <div class="p-1.5 rounded-lg border border-[#E5E0D8] bg-white text-center text-[10px]">
+                    <div class="font-bold text-[#231F20]">路過</div>
+                    <div class="text-[#9E968C]">0.1</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 紅色圓形編號標記 -->
+            <button type="button" class="hotspot-pin" style="top: 44%; left: 52%;" data-sync="m2-1" title="黑灰色外框線 #4A4845">1</button>
+            <button type="button" class="hotspot-pin" style="top: 73%; left: 48%;" data-sync="m2-2" title="滑桿與拖曳縮放微調">2</button>
+            <button type="button" class="hotspot-pin" style="top: 20%; left: 72%;" data-sync="m2-3" title="切換和風純色上色">3</button>
+          </div>
+
+          <!-- 右側：編號操作指示清單 -->
+          <div class="lg:col-span-5 space-y-3">
+            <div class="step-item rounded-xl p-3.5 flex gap-3 items-start" data-sync="m2-1">
+              <span class="step-badge w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
+              <div>
+                <h3 class="text-sm font-bold text-[#231F20]">沉穩黑灰色縣市輪廓框線</h3>
+                <p class="text-xs text-[#6E675F] mt-1 leading-relaxed">輪廓預覽外框已由紅框調整為黑灰色（<code class="px-1 py-0.5 rounded bg-[#EFEBE2] text-[#4A4845] font-mono">#4A4845</code>），讓旅遊照片本身的色彩與細節更加突出。</p>
+              </div>
+            </div>
+
+            <div class="step-item rounded-xl p-3.5 flex gap-3 items-start" data-sync="m2-2">
+              <span class="step-badge w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
+              <div>
+                <h3 class="text-sm font-bold text-[#231F20]">輪廓內拖曳、滾輪與滑桿微調構圖</h3>
+                <p class="text-xs text-[#6E675F] mt-1 leading-relaxed">可直接於縣市輪廓內拖曳照片與滾輪縮放，或透過「照片縮放／水平位置／垂直位置」滑桿精準對位。</p>
+              </div>
+            </div>
+
+            <div class="step-item rounded-xl p-3.5 flex gap-3 items-start" data-sync="m2-3">
+              <span class="step-badge w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
+              <div>
+                <h3 class="text-sm font-bold text-[#231F20]">和風純色上色與自訂色碼</h3>
+                <p class="text-xs text-[#6E675F] mt-1 leading-relaxed">可切換至「和風純色上色」分頁，內建 12 種日本傳統和風色盤（茜紅、珊瑚、山吹、瑠璃等）並支援自訂色碼。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 模組 ③：雙層相簿與旅途店家／記帳 ==================== -->
+      <section id="module-3" class="module-section bg-[#FAF9F6] border border-[#E5E0D8] rounded-2xl p-5 sm:p-7 shadow-sm" data-module="m3">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-4 border-b border-[#E5E0D8]">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-full bg-[#C84B31] text-white font-bold text-sm flex items-center justify-center flex-shrink-0">③</span>
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-[#231F20]">雙層相簿與旅途店家／記帳</h2>
+              <p class="text-xs sm:text-sm text-[#6E675F]">多相簿資料夾、年份交叉篩選與日幣／台幣自動加總</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-[#EFEBE2] text-[#6E675F] text-xs font-semibold">縣市編輯視窗分頁</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- 左側：雙欄模擬 UI 截圖 -->
+          <div class="lg:col-span-7 relative">
+            <div class="mock-window">
+              <div class="mock-window-bar">
+                <div class="text-xs font-bold text-[#231F20]">📚 相簿資料夾 / 🧭 旅途店家與記帳</div>
+                <div class="text-[10px] text-[#6E675F]">北海道 • 雙視窗並排示意</div>
+              </div>
+
+              <div class="p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#F5F3EE]">
+                <!-- 左子窗：多相簿資料夾 -->
+                <div class="mock-region bg-white border border-[#E5E0D8] rounded-xl p-2.5 space-y-2" data-sync="m3-1">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-[#231F20]">相簿資料夾 <span class="px-1.5 py-0.5 rounded-full bg-[#EFEBE2] text-[9px]">2</span></span>
+                    <span class="px-2 py-0.5 rounded bg-[#231F20] text-white text-[9px] font-semibold">+ 新增資料夾</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div class="space-y-1">
+                      <div class="aspect-square rounded-lg bg-gradient-to-br from-[#2D5D8C] to-[#3A8891] border border-[#E5E0D8] flex items-center justify-center text-white text-xs font-bold">小樽運河</div>
+                      <div class="text-[10px] font-bold text-[#231F20] truncate">2026 北海道冬雪</div>
+                      <div class="text-[9px] text-[#9E968C]">12 張相片</div>
+                    </div>
+                    <div class="space-y-1">
+                      <div class="aspect-square rounded-lg bg-gradient-to-br from-[#7C9A46] to-[#2E6F52] border border-[#E5E0D8] flex items-center justify-center text-white text-xs font-bold">富良野</div>
+                      <div class="text-[10px] font-bold text-[#231F20] truncate">2025 夏日花海</div>
+                      <div class="text-[9px] text-[#9E968C]">8 張相片</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 右子窗：旅途分頁（篩選 + 店家 + 記帳） -->
+                <div class="bg-white border border-[#E5E0D8] rounded-xl p-2.5 space-y-2">
+                  <!-- 篩選列 -->
+                  <div class="mock-region space-y-1.5" data-sync="m3-2">
+                    <div class="text-[10px] px-2 py-1 rounded border border-[#E5E0D8] bg-[#FAF9F6] text-[#231F20] font-medium">
+                      相簿：全部旅程相簿 ▾
+                    </div>
+                    <div class="flex items-center gap-1 flex-wrap">
+                      <span class="px-2 py-0.5 rounded-full bg-[#231F20] text-white text-[9px] font-semibold">全部年份</span>
+                      <span class="px-2 py-0.5 rounded-full border border-[#E5E0D8] text-[#6E675F] text-[9px]">2026</span>
+                      <span class="px-2 py-0.5 rounded-full border border-[#E5E0D8] text-[#6E675F] text-[9px]">2025</span>
+                    </div>
+                  </div>
+
+                  <!-- 造訪店家與記帳卡片 -->
+                  <div class="mock-region space-y-1.5 pt-1 border-t border-[#EFEBE2]" data-sync="m3-3">
+                    <div class="p-2 rounded-lg bg-[#FAF9F6] border border-[#E5E0D8]">
+                      <div class="flex items-center justify-between text-[10px]">
+                        <span class="font-bold text-[#231F20] truncate">湯咖哩 GARAKU</span>
+                        <span class="text-[#9E968C]">2026-02-08</span>
+                      </div>
+                      <div class="text-[9px] text-[#6E675F] mt-0.5">拉麵/湯品 · 🔗 地圖連結</div>
+                    </div>
+                    <div class="p-2 rounded-lg bg-[#FAF9F6] border border-[#E5E0D8]">
+                      <div class="flex items-center justify-between text-[10px]">
+                        <span class="font-bold text-[#231F20]">旅遊記帳總計</span>
+                        <span class="font-extrabold text-[#C84B31]">¥1,650 + NT$450</span>
+                      </div>
+                      <div class="flex items-center justify-between text-[9px] text-[#6E675F] mt-0.5">
+                        <span>晚餐／機場伴手禮</span>
+                        <span>日幣・台幣雙幣別</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 紅色圓形編號標記 -->
+            <button type="button" class="hotspot-pin" style="top: 48%; left: 26%;" data-sync="m3-1" title="多相簿資料夾">1</button>
+            <button type="button" class="hotspot-pin" style="top: 29%; left: 76%;" data-sync="m3-2" title="相簿與年份交叉篩選">2</button>
+            <button type="button" class="hotspot-pin" style="top: 76%; left: 74%;" data-sync="m3-3" title="店家與雙幣別記帳">3</button>
+          </div>
+
+          <!-- 右側：編號操作指示清單 -->
+          <div class="lg:col-span-5 space-y-3">
+            <div class="step-item rounded-xl p-3.5 flex gap-3 items-start" data-sync="m3-1">
+              <span class="step-badge w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
+              <div>
+                <h3 class="text-sm font-bold text-[#231F20]">多相簿資料夾與燈箱備註</h3>
+                <p class="text-xs text-[#6E675F] mt-1 leading-relaxed">可依不同趟旅程建立多個相簿資料夾，點擊相片放大檢視時支援左右切換並即時輸入單張相片備註。</p>
+              </div>
+            </div>
+
+            <div class="step-item rounded-xl p-3.5 flex gap-3 items-start" data-sync="m3-2">
+              <span class="step-badge w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
+              <div>
+                <h3 class="text-sm font-bold text-[#231F20]">相簿與年份交叉篩選</h3>
+                <p class="text-xs text-[#6E675F] mt-1 leading-relaxed">旅途分頁可同時切換「歸屬旅程相簿」與「年份標籤」，快速回顧某一趟旅程的所有消費與足跡。</p>
+              </div>
+            </div>
+
+            <div class="step-item rounded-xl p-3.5 flex gap-3 items-start" data-sync="m3-3">
+              <span class="step-badge w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
+              <div>
+                <h3 class="text-sm font-bold text-[#231F20]">店家自訂類別與雙幣別自動加總</h3>
+                <p class="text-xs text-[#6E675F] mt-1 leading-relaxed">造訪店家可自訂類別並綁定地圖/官網連結；記帳支援連動店家名稱，並自動加總日幣（¥）與台幣（NT$）金額。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 模組 ④：日本 100 名城 & 續 100 名城 ==================== -->
+      <section id="module-4" class="module-section bg-[#FAF9F6] border border-[#E5E0D8] rounded-2xl p-5 sm:p-7 shadow-sm" data-module="m4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-4 border-b border-[#E5E0D8]">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-full bg-[#C84B31] text-white font-bold text-sm flex items-center justify-center flex-shrink-0">④</span>
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-[#231F20]">日本 100 名城 &amp; 續 100 名城</h2>
+              <p class="text-xs sm:text-sm text-[#6E675F]">雙系統獨立進度條、彩色方塊地圖與登城紀念照打卡</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-[#EFEBE2] text-[#6E675F] text-xs font-semibold">⚙️ 功能列表進入</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- 左側：模擬 UI 截圖 -->
+          <div class="lg:col-span-7 relative">
+            <div class="mock-window">
+              <div class="mock-window-bar">
+                <div class="font-bold text-sm text-[#231F20]">🏯 日本 100 名城</div>
+                <div class="flex items-center gap-1 bg-[#EFEBE2] p-0.5 rounded-md text-[10px]">
+                  <span class="px-2 py-0.5 rounded bg-white font-bold text-[#231F20] shadow-sm">🗺️ 方塊地圖</span>
+                  <span class="px-2 py-0.5 text-[#6E675F]">📋 地區清單</span>
+                </div>
+              </div>
+
+              <div class="p-3.5 space-y-2.5 bg-[#FAF9F6]">
+                <!-- 雙進度條 -->
+                <div class="mock-region grid grid-cols-2 gap-2" data-sync="m4-1">
+                  <div class="bg-white border border-[#E5E0D8] rounded-xl p-2">
+                    <div class="flex items-baseline justify-between text-[10px] font-bold">
+                      <span>🏯 百名城進度</span>
+                      <span class="text-[#C84B31]">24 / 100</span>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-[#EFEBE2] mt-1 overflow-hidden">
+                      <div class="h-full w-[24%] bg-[#C84B31] rounded-full"></div>
+                    </div>
+                  </div>
+                  <div class="bg-white border border-[#E5E0D8] rounded-xl p-2">
+                    <div class="flex items-baseline justify-between text-[10px] font-bold">
+                      <span><span class="text-[#D48C00]">★</span> 現存 12 天守</span>
+                      <span class="text-[#C78312]">5 / 12</span>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-[#EFEBE2] mt-1 overflow-hidden">
+                      <div class="h-full w-[42%] bg-[#E3A72F] rounded-full"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 彩色縣市方塊地圖示意 -->
+                <div class="mock-region bg-white border border-[#E5E0D8] rounded-xl p-2.5 space-y-2" data-sync="m4-2">
+                  <div class="flex items-center gap-1.5 flex-wrap text-[9px] font-bold">
+                    <span class="px-1.5 py-0.5 rounded bg-[#D9383A] text-white">5城</span>
+                    <span class="px-1.5 py-0.5 rounded bg-[#E67E22] text-white">4城</span>
+                    <span class="px-1.5 py-0.5 rounded bg-[#F2C94C] text-[#231F20]">3城</span>
+                    <span class="px-1.5 py-0.5 rounded bg-[#1E78D6] text-white">2城</span>
+                    <span class="px-1.5 py-0.5 rounded bg-white text-[#231F20] border border-[#B8B1A6]">1城</span>
+                    <span class="text-[#6E675F] font-medium ml-auto">點擊方塊即打卡</span>
+                  </div>
+                  <div class="grid grid-cols-6 gap-1.5 text-[10px] font-bold text-center">
+                    <div class="p-1.5 rounded-lg bg-[#D9383A] text-white ring-2 ring-[#231F20]">兵庫<div class="text-[8px] font-normal">★姬路 2/5</div></div>
+                    <div class="p-1.5 rounded-lg bg-[#D9383A] text-white">長野<div class="text-[8px] font-normal">★松本 1/5</div></div>
+                    <div class="p-1.5 rounded-lg bg-[#D9383A] text-white">愛媛<div class="text-[8px] font-normal">★松山 0/5</div></div>
+                    <div class="p-1.5 rounded-lg bg-[#E67E22] text-white">愛知<div class="text-[8px] font-normal">★犬山 1/4</div></div>
+                    <div class="p-1.5 rounded-lg bg-[#F2C94C] text-[#231F20]">北海道<div class="text-[8px] font-normal">五稜郭 1/3</div></div>
+                    <div class="p-1.5 rounded-lg bg-[#1E78D6] text-white">東京<div class="text-[8px] font-normal">江戶 1/2</div></div>
+                  </div>
+                </div>
+
+                <!-- 底部登城打卡卡片示意 -->
+                <div class="mock-region bg-[#fffaf8] border border-[#d99f91] rounded-xl p-2.5 flex items-center gap-3" data-sync="m4-3">
+                  <div class="w-12 h-10 rounded-md bg-gradient-to-br from-[#6E675F] to-[#231F20] text-white text-[9px] font-bold flex items-center justify-center flex-shrink-0">
+                    紀念照
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-bold text-[#231F20] truncate">No.059 姬路城 <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-[#FFF4D6] text-[#9E6600] border border-[#F0CC73]">★ 現存天守</span></span>
+                      <span class="px-2 py-0.5 rounded-full bg-[#C84B31] text-white text-[9px] font-bold whitespace-nowrap">✓ 已登城</span>
+                    </div>
+                    <div class="text-[10px] text-[#6E675F] mt-0.5">2025-04-04 · 印章位於售票口旁</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 紅色圓形編號標記 -->
+            <button type="button" class="hotspot-pin" style="top: 26%; left: 48%;" data-sync="m4-1" title="雙百名城獨立進度條">1</button>
+            <button type="button" class="hotspot-pin" style="top: 52%; left: 26%;" data-sync="m4-2" title="彩色縣市方塊地圖">2</button>
+            <button type="button" class="hotspot-pin" style="top: 84%; left: 58%;" data-sync="m4-3" title="登城打卡與紀念照">3</button>
+          </div>
+
+          <!-- 右側：編號操作指示清單 -->
+          <div class="lg:col-span-5 space-y-3">
+            <div class="step-item rounded-xl p-3.5 flex gap-3 items-start" data-sync="m4-1">
+              <span class="step-badge w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
+              <div>
+                <h3 class="text-sm font-bold text-[#231F20]">雙系統獨立收錄 200 座名城</h3>
+                <p class="text-xs text-[#6E675F] mt-1 leading-relaxed">獨立收錄「日本 100 名城（No.001～100）」與「續 100 名城（No.101～200）」，並自動追蹤現存 12 天守進度。</p>
+              </div>
+            </div>
+
+            <div class="step-item rounded-xl p-3.5 flex gap-3 items-start" data-sync="m4-2">
+              <span class="step-badge w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
+              <div>
+                <h3 class="text-sm font-bold text-[#231F20]">方塊地圖縮放平移與地區清單</h3>
+                <p class="text-xs text-[#6E675F] mt-1 leading-relaxed">方塊地圖以 5/4/3/2/1 城顏色區分密度，支援雙指縮放平移與雙擊放大，點擊任一縣市即可展開下方名城。</p>
+              </div>
+            </div>
+
+            <div class="step-item rounded-xl p-3.5 flex gap-3 items-start" data-sync="m4-3">
+              <span class="step-badge w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
+              <div>
+                <h3 class="text-sm font-bold text-[#231F20]">登城日期、印章備註與紀念照片</h3>
+                <p class="text-xs text-[#6E675F] mt-1 leading-relaxed">每座名城可獨立勾選已登城、填寫造訪日期與印章位置備註，並支援上傳 1 張登城紀念照（點擊縮圖可放大）。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 模組 ⑤：常用採購資料庫 ==================== -->
+      <section id="module-5" class="module-section bg-[#FAF9F6] border border-[#E5E0D8] rounded-2xl p-5 sm:p-7 shadow-sm" data-module="m5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-4 border-b border-[#E5E0D8]">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-full bg-[#C84B31] text-white font-bold text-sm flex items-center justify-center flex-shrink-0">⑤</span>
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-[#231F20]">常用採購資料庫</h2>
+              <p class="text-xs sm:text-sm text-[#6E675F]">商品名稱即時搜尋、購入最低價（日圓 ¥）與商品照片紀錄</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-[#EFEBE2] text-[#6E675F] text-xs font-semibold">⚙️ 功能列表進入</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- 左側：模擬 UI 截圖 -->
+          <div class="lg:col-span-7 relative">
+            <div class="mock-window">
+              <div class="mock-window-bar">
+                <div>
+                  <div class="font-bold text-sm text-[#231F20]">🛍️ 常用採購資料庫</div>
+                  <div class="text-[10px] text-[#9E968C]">記錄日本藥妝、伴手禮與常用商品的最低價與地點</div>
+                </div>
+                <span class="w-6 h-6 rounded-full border border-[#E5E0D8] bg-white text-[10px] flex items-center justify-center text-[#6E675F]">✕</span>
+              </div>
+
+              <div class="p-3.5 space-y-2.5 bg-[#FAF9F6]">
+                <!-- 頂部搜尋列 -->
+                <div class="mock-region relative" data-sync="m5-1">
+                  <div class="w-full px-3 py-2 rounded-lg border border-[#E5E0D8] bg-white text-xs text-[#9E968C] flex items-center justify-between">
+                    <span>🔍 搜尋商品名稱（例：合利他命、太田胃散）</span>
+                    <span class="w-4 h-4 rounded-full bg-[#EFEBE2] text-[#6E675F] text-[9px] flex items-center justify-center">✕</span>
+                  </div>
+                </div>
+
+                <!-- 商品新增表單示意 -->
+                <div class="mock-region bg-white border border-[#E5E0D8] rounded-xl p-2.5 grid grid-cols-2 gap-1.5 text-[10px]" data-sync="m5-2">
+                  <div class="col-span-2 px-2 py-1 rounded border border-[#E5E0D8] bg-[#FAF9F6] text-[#6E675F]">商品名稱 *</div>
+                  <div class="px-2 py-1 rounded border border-[#E5E0D8] bg-[#FAF9F6] text-[#6E675F]">購入最低價（日圓 ¥）</div>
+                  <div class="px-2 py-1 rounded border border-[#E5E0D8] bg-[#FAF9F6] text-[#6E675F]">購入地點</div>
+                  <div class="col-span-2 px-2 py-1 rounded border border-[#E5E0D8] bg-[#FAF9F6] text-[#6E675F]">備註（未稅價、折價券條件、容量規格...）</div>
+                </div>
+
+                <!-- 商品清單卡片 -->
+                <div class="space-y-2">
+                  <div class="mock-region bg-white border border-[#E5E0D8] rounded-xl p-2.5 flex items-center gap-3" data-sync="m5-3">
+                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-[#2E6F52] to-[#7C9A46] text-white text-[9px] font-bold flex items-center justify-center flex-shrink-0">
+                      照片
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-[#231F20] truncate">太田胃散（48包）</span>
+                        <span class="px-2 py-0.5 rounded-full bg-[#FDF1EE] text-[#C84B31] text-[10px] font-extrabold whitespace-nowrap">最低 ¥1,280</span>
+                      </div>
+                      <div class="text-[10px] text-[#6E675F] mt-0.5">📍 大阪心齋橋大國藥妝 · 未稅價</div>
+                    </div>
+                  </div>
+
+                  <div class="bg-white border border-[#E5E0D8] rounded-xl p-2.5 flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-[#E39B28] to-[#C84B31] text-white text-[9px] font-bold flex items-center justify-center flex-shrink-0">
+                      照片
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-[#231F20] truncate">合利他命 EX PLUS 270錠</span>
+                        <span class="px-2 py-0.5 rounded-full bg-[#FDF1EE] text-[#C84B31] text-[10px] font-extrabold whitespace-nowrap">最低 ¥5,480</span>
+                      </div>
+                      <div class="text-[10px] text-[#6E675F] mt-0.5">📍 京都四條河原町松本清 · 含 5% 券</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 紅色圓形編號標記 -->
+            <button type="button" class="hotspot-pin" style="top: 22%; left: 78%;" data-sync="m5-1" title="即時商品名稱搜尋">1</button>
+            <button type="button" class="hotspot-pin" style="top: 44%; left: 50%;" data-sync="m5-2" title="新增最低價、地點與備註">2</button>
+            <button type="button" class="hotspot-pin" style="top: 68%; left: 11%;" data-sync="m5-3" title="商品縮圖可放大檢視">3</button>
+          </div>
+
+          <!-- 右側：編號操作指示清單 -->
+          <div class="lg:col-span-5 space-y-3">
+            <div class="step-item rounded-xl p-3.5 flex gap-3 items-start" data-sync="m5-1">
+              <span class="step-badge w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
+              <div>
+                <h3 class="text-sm font-bold text-[#231F20]">即時關鍵字搜尋與一鍵清除</h3>
+                <p class="text-xs text-[#6E675F] mt-1 leading-relaxed">頁面上方提供搜尋欄，輸入商品名稱即可即時篩選並顯示符合筆數，逛藥妝店查價超方便。</p>
+              </div>
+            </div>
+
+            <div class="step-item rounded-xl p-3.5 flex gap-3 items-start" data-sync="m5-2">
+              <span class="step-badge w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
+              <div>
+                <h3 class="text-sm font-bold text-[#231F20]">記錄最低價（日圓）、地點與備註</h3>
+                <p class="text-xs text-[#6E675F] mt-1 leading-relaxed">支援新增與編輯商品名稱、購入最低價（¥）、購買地點，以及未稅／含稅或折價券等備註說明。</p>
+              </div>
+            </div>
+
+            <div class="step-item rounded-xl p-3.5 flex gap-3 items-start" data-sync="m5-3">
+              <span class="step-badge w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
+              <div>
+                <h3 class="text-sm font-bold text-[#231F20]">商品照片上傳與放大檢視</h3>
+                <p class="text-xs text-[#6E675F] mt-1 leading-relaxed">上傳商品包裝照片後，直接點擊清單左側縮圖即可放大檢視，避免買錯規格或容量。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 模組 ⑥：智慧備份、還原與全部清除 ==================== -->
+      <section id="module-6" class="module-section bg-[#FAF9F6] border border-[#E5E0D8] rounded-2xl p-5 sm:p-7 shadow-sm" data-module="m6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-4 border-b border-[#E5E0D8]">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-full bg-[#C84B31] text-white font-bold text-sm flex items-center justify-center flex-shrink-0">⑥</span>
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-[#231F20]">智慧備份、還原與全部清除</h2>
+              <p class="text-xs sm:text-sm text-[#6E675F]">三層智慧 JSON 儲存路徑、本機時間點快照與全模組同步清空</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-[#EFEBE2] text-[#6E675F] text-xs font-semibold">⚙️ 功能列表進入</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- 左側：模擬 UI 截圖 -->
+          <div class="lg:col-span-7 relative">
+            <div class="mock-window">
+              <div class="mock-window-bar">
+                <div>
+                  <div class="font-bold text-sm text-[#231F20]">💾 備份與還原紀錄</div>
+                  <div class="text-[10px] text-[#9E968C]">管理 IndexedDB 時間點快照與完整 JSON 檔案</div>
+                </div>
+                <span class="w-6 h-6 rounded-full border border-[#E5E0D8] bg-white text-[10px] flex items-center justify-center text-[#6E675F]">✕</span>
+              </div>
+
+              <div class="p-3.5 space-y-2.5 bg-[#FAF9F6]">
+                <!-- JSON 匯出與還原 -->
+                <div class="mock-region bg-white border border-[#E5E0D8] rounded-xl p-3 space-y-2" data-sync="m6-1">
+                  <div class="text-xs font-bold text-[#231F20]">JSON 檔案備份與匯入</div>
+                  <div class="flex flex-wrap gap-2">
+                    <span class="px-3 py-1.5 rounded-lg bg-[#231F20] text-white text-[11px] font-semibold">⬇️ 匯出完整 JSON 備份</span>
+                    <span class="px-3 py-1.5 rounded-lg bg-[#FAF9F6] border border-[#E5E0D8] text-[#231F20] text-[11px] font-semibold">⬆️ 選擇 JSON 檔案還原</span>
+                  </div>
+                  <div class="text-[10px] text-[#6E675F] bg-[#F5F3EE] rounded-lg px-2.5 py-1.5">
+                    涵蓋範圍：<strong>47 都道府縣足跡</strong> + <strong>雙百名城</strong> + <strong>常用採購資料庫</strong>
+                  </div>
+                </div>
+
+                <!-- 本機時間點快照清單 -->
+                <div class="mock-region bg-white border border-[#E5E0D8] rounded-xl p-3 space-y-2" data-sync="m6-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-[#231F20]">本機時間點快照</span>
+                    <span class="px-2 py-0.5 rounded bg-[#231F20] text-white text-[10px] font-semibold">+ 建立時間點備份</span>
+                  </div>
+                  <div class="p-2 rounded-lg border border-[#E5E0D8] bg-[#FAF9F6] flex items-center justify-between gap-2">
+                    <div>
+                      <div class="text-[11px] font-bold text-[#231F20]">2026/12/21 20:15:30</div>
+                      <div class="text-[9px] text-[#9E968C]">手動時間點快照 · 已造訪 13 縣市</div>
+                    </div>
+                    <div class="flex gap-1">
+                      <span class="px-2 py-0.5 rounded bg-[#231F20] text-white text-[9px] font-semibold">還原</span>
+                      <span class="px-2 py-0.5 rounded border border-[#ecc6bd] text-[#C84B31] text-[9px] font-semibold">刪除</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 全部清除警示列 -->
+                <div class="mock-region bg-[#fff9f8] border border-[#ecc6bd] rounded-xl p-2.5 flex items-center justify-between gap-2" data-sync="m6-3">
+                  <span class="text-[10px] font-semibold text-[#C84B31]">⚠️ 全部清除將同步清空足跡、雙百名城與常用採購資料庫</span>
+                  <span class="px-2 py-1 rounded border border-[#C84B31] bg-white text-[#C84B31] text-[10px] font-bold whitespace-nowrap">🗑️ 全部清除</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 紅色圓形編號標記 -->
+            <button type="button" class="hotspot-pin" style="top: 28%; left: 32%;" data-sync="m6-1" title="三層智慧匯出路徑">1</button>
+            <button type="button" class="hotspot-pin" style="top: 59%; left: 56%;" data-sync="m6-2" title="完整打包與時間點快照">2</button>
+            <button type="button" class="hotspot-pin" style="top: 86%; left: 82%;" data-sync="m6-3" title="全部清除同步清空">3</button>
+          </div>
+
+          <!-- 右側：編號操作指示清單 -->
+          <div class="lg:col-span-5 space-y-3">
+            <div class="step-item rounded-xl p-3.5 flex gap-3 items-start" data-sync="m6-1">
+              <span class="step-badge w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
+              <div>
+                <h3 class="text-sm font-bold text-[#231F20]">三層智慧 JSON 儲存路徑</h3>
+                <p class="text-xs text-[#6E675F] mt-1 leading-relaxed">依序支援：Android SAF 自選資料夾（<code class="px-1 py-0.5 rounded bg-[#EFEBE2] text-[11px] font-mono">Intent.ACTION_CREATE_DOCUMENT</code>）、瀏覽器 <code class="px-1 py-0.5 rounded bg-[#EFEBE2] text-[11px] font-mono">showSaveFilePicker()</code>、以及一般下載備援，網頁版與手機 App 皆適用。</p>
+              </div>
+            </div>
+
+            <div class="step-item rounded-xl p-3.5 flex gap-3 items-start" data-sync="m6-2">
+              <span class="step-badge w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
+              <div>
+                <h3 class="text-sm font-bold text-[#231F20]">完整打包與本機時間點快照</h3>
+                <p class="text-xs text-[#6E675F] mt-1 leading-relaxed">無論是匯出 JSON 或建立時間點快照，皆會完整包含 47 都道府縣足跡、日本 100 名城、續 100 名城與常用採購資料庫。</p>
+              </div>
+            </div>
+
+            <div class="step-item rounded-xl p-3.5 flex gap-3 items-start" data-sync="m6-3">
+              <span class="step-badge w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
+              <div>
+                <h3 class="text-sm font-bold text-[#231F20]">「全部清除」同步清空全模組</h3>
+                <p class="text-xs text-[#6E675F] mt-1 leading-relaxed">執行清除確認後，系統會一併清空足跡主檔、雙百名城登城紀錄與常用採購資料庫，建議操作前先完成備份。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ==================== 頁尾 ==================== -->
+    <footer class="border-t border-[#E5E0D8] bg-[#FAF9F6] py-8 px-4 text-center">
+      <p class="font-serif-title font-bold text-[#231F20] tracking-wider">日本流浪筆記 — 功能介紹與操作導覽</p>
+      <p class="text-xs text-[#9E968C] mt-1">所有互動截圖皆以純 HTML / CSS / SVG 繪製，支援電腦與手機響應式瀏覽</p>
+    </footer>
+
+  </div>
+
+  <!-- ==================== 網頁 1（已對調為第 2 區）：code_artifact (1).html ==================== -->
+  <div id="merged-page-1" class="page1-scope text-sumi font-sans min-h-screen flex flex-col">
+
+    <!-- 圖表總標題 -->
+    <header class="bg-gradient-to-r from-[#3a7ca5] via-[#5fa0c6] to-[#8cc4e3] text-white shadow-md">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-7 text-center sm:text-left">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-xs font-semibold mb-2">
+          <span>♨ 溫泉探索</span>
+          <span>•</span>
+          <span>一頁式功能圖表</span>
+        </div>
+        <h1 class="font-serif text-2xl sm:text-3xl font-bold tracking-wide">日本溫泉探索工具・功能總覽圖</h1>
+        <p class="text-xs sm:text-sm text-sky-50/90 mt-1">搭配頁面實景縮圖與紅框操作標註，一眼掌握所有核心操作</p>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-7 space-y-6">
+
+      <!-- 流程總覽條 -->
+      <section class="bg-white/70 backdrop-blur-md rounded-2xl border border-hinokiLight/80 p-4 shadow-sm">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="flex flex-col items-center gap-1">
+            <span class="w-8 h-8 rounded-full bg-sky-100 text-sky-800 font-bold text-xs flex items-center justify-center">01</span>
+            <span class="text-xs font-bold text-indigoDeep">瀏覽與探索</span>
+          </div>
+          <div class="flex flex-col items-center gap-1">
+            <span class="w-8 h-8 rounded-full bg-amber-100 text-amber-800 font-bold text-xs flex items-center justify-center">02</span>
+            <span class="text-xs font-bold text-indigoDeep">篩選與地圖跳轉</span>
+          </div>
+          <div class="flex flex-col items-center gap-1">
+            <span class="w-8 h-8 rounded-full bg-rose-100 text-rose-800 font-bold text-xs flex items-center justify-center">03</span>
+            <span class="text-xs font-bold text-indigoDeep">收藏筆記與照片</span>
+          </div>
+          <div class="flex flex-col items-center gap-1">
+            <span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center">04</span>
+            <span class="text-xs font-bold text-indigoDeep">擴充備份與管理</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 一頁式整合圖表（2x2 + 底部橫幅） -->
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+        <!-- 卡片 1：視覺與進度 -->
+        <article class="bg-white/75 backdrop-blur-md rounded-3xl border border-hinokiLight/80 p-5 shadow-md flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-indigoDeep text-white text-xs font-bold">01</span>
+              <h2 class="font-serif text-lg font-bold text-indigoDeep">動態首頁與半透明卡片</h2>
+            </div>
+            <span class="text-[11px] font-semibold text-sky-700 bg-sky-100 px-2 py-0.5 rounded-full">視覺體驗</span>
+          </div>
+
+          <!-- 頁面縮圖模擬 -->
+          <div class="rounded-2xl bg-[#faf6ef] border border-slate-300 overflow-hidden shadow-inner">
+            <div class="bg-gradient-to-b from-[#3a7ca5] via-[#6da9cf] to-[#a8d5ee] px-3 py-3.5 text-white relative">
+              <div class="w-5 h-5 rounded-full bg-amber-100 absolute right-3 top-2 shadow-[0_0_10px_#fde68a]"></div>
+              <div class="flex items-center gap-2 relative z-10">
+                <div class="w-6 h-6 rounded-lg bg-white/25 flex items-center justify-center text-xs">♨</div>
+                <div>
+                  <div class="text-xs font-bold leading-none">溫泉探索</div>
+                  <div class="text-[8px] text-sky-100 mt-0.5">名湯巡禮・個人收藏與探索進度</div>
+                </div>
+              </div>
+              <span class="absolute top-1.5 right-10 text-[8px] font-bold bg-rose-600 text-white px-1.5 py-0.5 rounded-full callout-ring">① 遠山明月</span>
+            </div>
+            <div class="p-2.5 space-y-2">
+              <div class="rounded-xl bg-white/70 border border-hinokiLight px-2.5 py-1.5 flex items-center justify-between text-[9px]">
+                <span class="font-bold text-indigoDeep">● 我的溫泉制霸進度</span>
+                <span class="font-bold text-momiji">0 / 52 個景點</span>
+              </div>
+              <div class="rounded-xl bg-white/70 border border-hinokiLight overflow-hidden relative">
+                <div class="h-1.5 bg-gradient-to-r from-[#7dd3fc] to-[#bae6fd]"></div>
+                <div class="p-2">
+                  <div class="text-[11px] font-bold text-indigoDeep">北海道</div>
+                  <div class="text-[9px] text-slate-600">登別溫泉・硫磺泉</div>
+                </div>
+                <span class="absolute top-2 right-2 text-[8px] font-bold bg-rose-600 text-white px-1.5 py-0.5 rounded-full">② 淺藍邊緣</span>
+              </div>
+            </div>
+          </div>
+
+          <ul class="space-y-1.5 text-xs text-slate-700">
+            <li class="flex items-start gap-2"><span class="text-rose-600 font-bold">①</span><span><strong>淺藍動態頁首：</strong>結合深色遠山、暖月與動態白煙，搜尋欄不遮擋背景。</span></li>
+            <li class="flex items-start gap-2"><span class="text-rose-600 font-bold">②</span><span><strong>半透明毛玻璃卡片：</strong>北海道・東北頂部為柔和淺藍邊緣，各區以獨立卡片呈現。</span></li>
+          </ul>
+        </article>
+
+        <!-- 卡片 2：搜尋、檢視切換與快速篩選 -->
+        <article class="bg-white/75 backdrop-blur-md rounded-3xl border border-hinokiLight/80 p-5 shadow-md flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-indigoDeep text-white text-xs font-bold">02</span>
+              <h2 class="font-serif text-lg font-bold text-indigoDeep">快速篩選與雙檢視切換</h2>
+            </div>
+            <span class="text-[11px] font-semibold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">智慧檢索</span>
+          </div>
+
+          <!-- 頁面縮圖模擬 -->
+          <div class="rounded-2xl bg-[#faf6ef] border border-slate-300 p-3 space-y-2.5 shadow-inner">
+            <div class="flex items-center gap-1.5 relative pt-2">
+              <div class="flex-1 bg-white rounded-xl border border-hinokiLight px-2 py-1.5 text-[9px] text-slate-400">🔍 搜尋都道府縣、溫泉名...</div>
+              <div class="bg-white rounded-xl border-2 border-rose-500 px-2 py-1.5 text-[9px] font-bold text-indigoDeep callout-ring">工具 ⌄</div>
+              <span class="absolute -top-1.5 right-0 text-[8px] font-bold bg-rose-600 text-white px-1.5 py-0.5 rounded">① 工具列在旁</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-[9px] text-slate-600">顯示 52 筆結果</span>
+              <div class="inline-flex bg-steam rounded-lg p-0.5 border border-amber-500">
+                <span class="bg-white px-1.5 py-0.5 rounded text-[8px] font-bold text-indigoDeep">卡片</span>
+                <span class="px-1.5 py-0.5 text-[8px] text-slate-500">表格</span>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="text-[9px] text-slate-500">快速篩選：</div>
+              <div class="flex flex-wrap gap-1">
+                <span class="px-2 py-0.5 rounded-full bg-white border border-hinokiLight text-[8px]">三大名泉</span>
+                <span class="px-2 py-0.5 rounded-full bg-white border border-hinokiLight text-[8px]">三大古湯</span>
+                <span class="px-2 py-0.5 rounded-full bg-white border border-hinokiLight text-[8px]">海景</span>
+                <span class="px-2 py-0.5 rounded-full bg-white border border-hinokiLight text-[8px]">♡ 已收藏</span>
+                <span class="px-2 py-0.5 rounded-full bg-indigoDeep text-white border-2 border-rose-500 text-[8px] font-bold callout-ring">✎ 已記錄</span>
+              </div>
+            </div>
+          </div>
+
+          <ul class="space-y-1.5 text-xs text-slate-700">
+            <li class="flex items-start gap-2"><span class="text-rose-600 font-bold">①</span><span><strong>工具選單整合：</strong>搜尋欄右側即可開啟「新增、匯出、匯入、清除」功能。</span></li>
+            <li class="flex items-start gap-2"><span class="text-rose-600 font-bold">②</span><span><strong>快速標籤與檢視：</strong>支援「卡片／表格」切換，並新增「✎ 已記錄」快速過濾。</span></li>
+          </ul>
+        </article>
+
+        <!-- 卡片 3：互動日本地圖跳轉 -->
+        <article class="bg-white/75 backdrop-blur-md rounded-3xl border border-hinokiLight/80 p-5 shadow-md flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-indigoDeep text-white text-xs font-bold">03</span>
+              <h2 class="font-serif text-lg font-bold text-indigoDeep">簡易日本地圖點擊跳轉</h2>
+            </div>
+            <span class="text-[11px] font-semibold text-indigo-800 bg-indigo-100 px-2 py-0.5 rounded-full">直覺導航</span>
+          </div>
+
+          <!-- 頁面縮圖模擬 -->
+          <div class="rounded-2xl bg-[#faf6ef] border border-slate-300 p-3 space-y-2 shadow-inner">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-1 rounded-lg bg-white border-2 border-rose-500 text-[8px] font-bold text-indigoDeep callout-ring">🗺 日本地圖</span>
+              <span class="px-2 py-1 rounded-lg bg-indigoDeep text-white text-[8px]">全部</span>
+              <span class="px-2 py-1 rounded-lg bg-white border border-hinokiLight text-[8px]">北海道・東北</span>
+            </div>
+            <div class="bg-white rounded-xl border border-hinokiLight p-2.5">
+              <div class="grid grid-cols-3 gap-1 text-center text-[8px] font-bold">
+                <div class="col-start-3 rounded bg-sky-100 text-sky-800 py-1 border border-sky-300">北海道</div>
+                <div class="col-start-3 rounded bg-sky-100 text-sky-800 py-1 border border-sky-300">東北 (6)</div>
+                <div class="col-start-2 rounded bg-emerald-100 text-emerald-800 py-1.5 border border-emerald-300">中部北陸</div>
+                <div class="col-start-3 rounded bg-indigo-100 text-indigo-800 py-1.5 border-2 border-rose-500 callout-ring">關東 (7)</div>
+                <div class="col-start-1 rounded bg-orange-100 text-orange-800 py-1 border border-orange-300">九州</div>
+                <div class="col-start-2 rounded bg-amber-100 text-amber-800 py-1 border border-amber-300">關西 (7)</div>
+              </div>
+              <div class="mt-2 text-center text-[8px] font-bold text-rose-600">↓ 點擊任意色塊，自動平滑向下跳轉至列表</div>
+            </div>
+          </div>
+
+          <ul class="space-y-1.5 text-xs text-slate-700">
+            <li class="flex items-start gap-2"><span class="text-rose-600 font-bold">①</span><span><strong>一鍵展開地圖：</strong>位於「全部」標籤左側，柔和馬卡龍配色清晰易讀。</span></li>
+            <li class="flex items-start gap-2"><span class="text-rose-600 font-bold">②</span><span><strong>自動向下捲動：</strong>點擊地圖色塊或地區按鈕後，自動跳轉至對應結果。</span></li>
+          </ul>
+        </article>
+
+        <!-- 卡片 4：筆記與單張照片上傳 -->
+        <article class="bg-white/75 backdrop-blur-md rounded-3xl border border-hinokiLight/80 p-5 shadow-md flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-indigoDeep text-white text-xs font-bold">04</span>
+              <h2 class="font-serif text-lg font-bold text-indigoDeep">個人筆記與照片上傳</h2>
+            </div>
+            <span class="text-[11px] font-semibold text-rose-800 bg-rose-100 px-2 py-0.5 rounded-full">個人紀錄</span>
+          </div>
+
+          <!-- 頁面縮圖模擬 -->
+          <div class="rounded-2xl bg-[#faf6ef] border border-slate-300 p-3 shadow-inner">
+            <div class="bg-indigoDeep text-white rounded-t-xl px-2.5 py-2">
+              <div class="text-[8px] text-sky-200">北海道・東北</div>
+              <div class="text-[11px] font-bold">山形縣・銀山溫泉</div>
+            </div>
+            <div class="bg-white rounded-b-xl border border-t-0 border-hinokiLight p-2.5 space-y-2">
+              <div class="w-full h-8 rounded-lg bg-steam/50 border border-hinokiLight px-2 py-1 text-[8px] text-slate-500">個人造訪筆記／預計日期...</div>
+              <div class="rounded-xl border-2 border-dashed border-rose-500 bg-rose-50/40 py-2.5 text-center callout-ring">
+                <div class="text-xs">📷 點擊上傳照片（僅限 1 張）</div>
+                <div class="text-[7px] text-slate-400">支援預覽、更換與移除（自動最佳化大小）</div>
+              </div>
+            </div>
+          </div>
+
+          <ul class="space-y-1.5 text-xs text-slate-700">
+            <li class="flex items-start gap-2"><span class="text-rose-600 font-bold">①</span><span><strong>獨立景點卡片：</strong>登別、洞爺湖、定山溪、草津、伊香保、銀山、藏王、有馬、城崎皆已獨立。</span></li>
+            <li class="flex items-start gap-2"><span class="text-rose-600 font-bold">②</span><span><strong>單張照片紀錄：</strong>筆記下方可直接上傳 1 張回憶照，首頁卡片會顯示 📷 圖示標記。</span></li>
+          </ul>
+        </article>
+
+      </section>
+
+      <!-- 底部橫幅：安全與擴充 -->
+      <section class="bg-white/75 backdrop-blur-md rounded-3xl border border-hinokiLight/80 p-5 shadow-md">
+        <div class="flex flex-col md:flex-row md:items-center gap-5">
+          <div class="md:w-1/2 space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-indigoDeep text-white text-xs font-bold">05</span>
+              <h2 class="font-serif text-lg font-bold text-indigoDeep">自訂擴充、備份與安全清除</h2>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              透過搜尋欄旁的「工具」下拉選單，您可以自由新增私房溫泉、使用 JSON 匯出／匯入跨裝置備份。點擊「清除所有記錄」時會跳出<strong>二次確認視窗</strong>，防止誤刪所有資料。
+            </p>
+          </div>
+
+          <!-- 模擬選單 + 確認框 -->
+          <div class="md:w-1/2 grid grid-cols-2 gap-3 bg-[#faf6ef] border border-slate-300 rounded-2xl p-3 shadow-inner">
+            <div class="bg-white rounded-xl border border-hinokiLight overflow-hidden text-[9px]">
+              <div class="px-2.5 py-1.5 border-b border-hinokiLight/50">＋ 新增自訂溫泉</div>
+              <div class="px-2.5 py-1.5 border-b border-hinokiLight/50">↓ 匯出備份 (JSON)</div>
+              <div class="px-2.5 py-1.5 border-b border-hinokiLight/50">↑ 匯入清單 (JSON)</div>
+              <div class="px-2.5 py-1.5 text-rose-600 font-bold bg-rose-50">🗑 清除所有記錄</div>
+            </div>
+            <div class="bg-white rounded-xl border-2 border-rose-500 p-2.5 flex flex-col justify-center items-center text-center gap-2 callout-ring">
+              <div class="text-[9px] font-bold text-indigoDeep">確定要清除所有記錄嗎？</div>
+              <div class="flex gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-steam text-[8px] text-slate-600">取消</span>
+                <span class="px-2 py-0.5 rounded bg-rose-600 text-white text-[8px] font-bold">確定清除</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="py-5 text-center text-xs text-slate-500 border-t border-hinokiLight/50 bg-washi/70">
+      溫泉探索 — 一頁式功能介紹圖表（可隨時點擊右上角 Preview 查看或截圖分享）
+    </footer>
+
+  </div>
+
+  <!-- ==================== 網頁 3：code_artifact.html ==================== -->
+  <div id="merged-page-3" class="page3-scope font-sans antialiased min-h-screen py-8 px-4 sm:px-6 lg:px-8">
+
+    <div class="max-w-5xl mx-auto space-y-10">
+
+      <!-- 畫面截圖與功能編號標註指示 -->
+      <section class="bg-white rounded-3xl border border-washi-shrine-300 shadow-sm p-6 sm:p-8 space-y-6">
+        <div>
+          <h2 class="font-serif text-xl sm:text-2xl font-bold text-ink-900 mb-1 flex items-center gap-2">
+            <span class="w-1.5 h-6 bg-torii-600 rounded-full"></span>
+            頁面截圖模擬與功能位置指示圖
+          </h2>
+          <p class="text-xs sm:text-sm text-ink-700/80">對照實際網頁畫面，紅色編號圓點 <strong>①～⑧</strong> 即代表各項功能的操作入口。</p>
+        </div>
+
+        <!-- 模擬瀏覽器外框截圖 -->
+        <div class="rounded-2xl border-2 border-ink-800/20 overflow-hidden shadow-lg bg-washi-shrine-50">
+          <!-- 瀏覽器頂列 -->
+          <div class="bg-ink-800 px-4 py-2 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span class="ml-3 text-[11px] text-washi-shrine-300 font-mono">japan_shrines_directory.html</span>
+          </div>
+
+          <!-- 區塊 A：頂部橫幅截圖 -->
+          <div class="relative bg-gradient-to-br from-ink-900 via-ink-800 to-torii-800 text-white p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-4 border-torii-600">
+            <div>
+              <div class="text-[10px] text-torii-100 mb-1">日本全國神道巡禮圖鑑・47都道府縣</div>
+              <div class="font-serif text-lg font-bold">日本47都道府縣代表神社巡禮手冊</div>
+            </div>
+            <!-- 統計卡片 -->
+            <div class="relative bg-ink-900/70 border border-washi-shrine-200/20 rounded-xl px-4 py-2.5 flex items-center gap-4 text-center">
+              <span class="callout-pin absolute -top-3 -left-3 w-6 h-6 rounded-full bg-torii-600 text-white text-xs font-bold flex items-center justify-center border-2 border-white">1</span>
+              <div>
+                <div class="text-[10px] text-washi-shrine-300">已參拜</div>
+                <div class="font-serif text-lg font-bold text-torii-500">12<span class="text-[10px] text-washi-shrine-300"> / 235</span></div>
+              </div>
+              <div>
+                <div class="text-[10px] text-washi-shrine-300">踏破縣</div>
+                <div class="font-serif text-lg font-bold text-amber-400">5<span class="text-[10px] text-washi-shrine-300"> / 47</span></div>
+              </div>
+              <div>
+                <div class="text-[10px] text-washi-shrine-300">願望</div>
+                <div class="font-serif text-lg font-bold text-emerald-400">8</div>
+              </div>
+              <div class="flex flex-col gap-1 pl-2 border-l border-washi-shrine-200/20 relative">
+                <span class="callout-pin absolute -top-3 -right-2 w-6 h-6 rounded-full bg-torii-600 text-white text-xs font-bold flex items-center justify-center border-2 border-white">2</span>
+                <span class="px-2 py-0.5 rounded bg-washi-shrine-100/15 text-[10px]">複製紀錄</span>
+                <span class="px-2 py-0.5 rounded bg-torii-700/60 text-[10px]">清除打卡</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 區塊 B：搜尋工具列截圖 -->
+          <div class="relative bg-washi-shrine-50 border-b border-washi-shrine-300 p-4 space-y-2.5">
+            <div class="flex flex-wrap gap-2 items-center">
+              <!-- 搜尋框 -->
+              <div class="relative flex-1 min-w-[200px] bg-white border border-washi-shrine-300 rounded-lg px-3 py-1.5 text-xs text-ink-700/60">
+                <span class="callout-pin absolute -top-3 left-2 w-6 h-6 rounded-full bg-torii-600 text-white text-xs font-bold flex items-center justify-center border-2 border-white">3</span>
+                🔍 搜尋神社名稱、都道府縣、特色（如：一宮、結緣、鳥居）...
+              </div>
+              <!-- 篩選器 -->
+              <div class="relative flex items-center gap-1.5">
+                <span class="callout-pin absolute -top-3 right-0 w-6 h-6 rounded-full bg-torii-600 text-white text-xs font-bold flex items-center justify-center border-2 border-white">4</span>
+                <span class="px-2.5 py-1.5 bg-white border border-washi-shrine-300 rounded-lg text-[11px]">全部47都道府縣 ▾</span>
+                <span class="px-2 py-1.5 bg-washi-shrine-200 rounded-lg text-[11px] font-medium">全部｜已參拜｜未參拜｜願望</span>
+                <span class="px-2 py-1.5 bg-washi-shrine-200 rounded-lg text-[11px] font-medium">卡片｜表格</span>
+              </div>
+            </div>
+
+            <!-- 地區頁籤與日本地圖按鈕 -->
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              <span class="px-3 py-1 rounded-full bg-torii-600 text-white text-[11px] font-bold">全部地區 (47)</span>
+              <span class="relative px-3 py-1 rounded-full bg-amber-100 border border-amber-400 text-amber-900 text-[11px] font-bold">
+                <span class="callout-pin absolute -top-3 -right-2 w-6 h-6 rounded-full bg-torii-600 text-white text-xs font-bold flex items-center justify-center border-2 border-white">5</span>
+                🗺️ 日本地圖 ▾
+              </span>
+              <span class="px-2.5 py-1 rounded-full bg-white border border-washi-shrine-300 text-[11px]">北海道・東北 (7)</span>
+              <span class="px-2.5 py-1 rounded-full bg-white border border-washi-shrine-300 text-[11px]">關東 (7)</span>
+              <span class="px-2.5 py-1 rounded-full bg-white border border-washi-shrine-300 text-[11px]">中部 (9)</span>
+              <span class="px-2.5 py-1 rounded-full bg-white border border-washi-shrine-300 text-[11px]">近畿 (7)</span>
+            </div>
+          </div>
+
+          <!-- 區塊 C：結果摘要列與卡片模擬 -->
+          <div class="p-4 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-ink-700">顯示 47 個都道府縣，共 235 座代表神社</span>
+              <span class="relative px-3 py-1 rounded-lg bg-torii-600 text-white text-xs font-bold">
+                <span class="callout-pin absolute -top-3 -left-3 w-6 h-6 rounded-full bg-torii-600 text-white text-xs font-bold flex items-center justify-center border-2 border-white">6</span>
+                ＋ 新增自訂神社
+              </span>
+            </div>
+
+            <!-- 模擬單一神社卡片 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="relative bg-white border-2 border-torii-500/60 rounded-2xl p-4 shadow-sm">
+                <div class="goshuin-mini absolute top-3 right-3 px-2 py-0.5 text-[10px] font-bold rounded">參拜御朱印</div>
+                <div class="text-[11px] text-ink-700/70 mb-1">① 京都市伏見區</div>
+                <div class="font-serif text-base font-bold text-ink-900 mb-2">伏見稻荷大社</div>
+                <div class="flex gap-1 mb-2">
+                  <span class="px-1.5 py-0.5 rounded bg-washi-shrine-100 border border-washi-shrine-300 text-[10px]">全國稻荷總本宮</span>
+                  <span class="px-1.5 py-0.5 rounded bg-washi-shrine-100 border border-washi-shrine-300 text-[10px]">千本鳥居</span>
+                </div>
+                <p class="text-xs text-ink-700/80 mb-3">全國約3萬座稻荷神社之總本宮，綿延稻荷山的朱紅色千本鳥居為代表景象。</p>
+                <div class="relative pt-2.5 border-t border-washi-shrine-200 flex items-center justify-between">
+                  <div class="flex gap-1.5">
+                    <span class="px-2.5 py-1 rounded bg-torii-600 text-white text-[11px] font-bold">✓ 已參拜</span>
+                    <span class="px-2.5 py-1 rounded bg-amber-500 text-white text-[11px] font-bold">★ 已收藏</span>
+                  </div>
+                  <span class="callout-pin absolute -bottom-2 left-20 w-6 h-6 rounded-full bg-torii-600 text-white text-xs font-bold flex items-center justify-center border-2 border-white">7</span>
+                  <span class="text-xs text-ink-700 font-medium">地圖 ↗</span>
+                </div>
+              </div>
+
+              <!-- 模擬自訂新增神社卡片 -->
+              <div class="relative bg-white border border-washi-shrine-300 rounded-2xl p-4 shadow-sm">
+                <div class="text-[11px] text-ink-700/70 mb-1 flex items-center gap-1.5">
+                  <span>④ 京都市左京區</span>
+                  <span class="px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-bold">自訂</span>
+                </div>
+                <div class="font-serif text-base font-bold text-ink-900 mb-2">貴船神社</div>
+                <div class="flex gap-1 mb-2">
+                  <span class="px-1.5 py-0.5 rounded bg-washi-shrine-100 border border-washi-shrine-300 text-[10px]">結緣勝地</span>
+                  <span class="px-1.5 py-0.5 rounded bg-washi-shrine-100 border border-washi-shrine-300 text-[10px]">水占卜</span>
+                </div>
+                <p class="text-xs text-ink-700/80 mb-3">使用者自行新增之京都私房神社，支援隨時刪除或標記參拜狀態。</p>
+                <div class="relative pt-2.5 border-t border-washi-shrine-200 flex items-center justify-between">
+                  <div class="flex gap-1.5">
+                    <span class="px-2.5 py-1 rounded bg-washi-shrine-100 border border-washi-shrine-300 text-[11px]">標記參拜</span>
+                    <span class="px-2.5 py-1 rounded bg-washi-shrine-100 border border-washi-shrine-300 text-[11px]">☆ 想去</span>
+                    <span class="px-2.5 py-1 rounded bg-red-50 text-red-700 border border-red-200 text-[11px]">刪除</span>
+                  </div>
+                  <span class="callout-pin absolute -bottom-2 right-2 w-6 h-6 rounded-full bg-torii-600 text-white text-xs font-bold flex items-center justify-center border-2 border-white">8</span>
+                  <span class="text-xs text-ink-700 font-medium">地圖 ↗</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 編號 ①～⑧ 詳細圖解說明清單 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+          <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-washi-shrine-50 border border-washi-shrine-200">
+            <span class="w-6 h-6 shrink-0 rounded-full bg-torii-600 text-white text-xs font-bold flex items-center justify-center mt-0.5">1</span>
+            <div>
+              <h3 class="text-sm font-bold text-ink-900">巡禮進度統計儀表板</h3>
+              <p class="text-xs text-ink-700/85 mt-0.5 leading-relaxed">即時計算您已參拜的神社數量（含自訂新增）、已踏破的都道府縣數，以及收藏的願望清單數量。</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-washi-shrine-50 border border-washi-shrine-200">
+            <span class="w-6 h-6 shrink-0 rounded-full bg-torii-600 text-white text-xs font-bold flex items-center justify-center mt-0.5">2</span>
+            <div>
+              <h3 class="text-sm font-bold text-ink-900">複製紀錄與清除打卡</h3>
+              <p class="text-xs text-ink-700/85 mt-0.5 leading-relaxed">點擊「複製紀錄」可將完整清單一鍵複製到剪貼簿分享；「清除打卡」採兩段式確認，防止誤刪紀錄。</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-washi-shrine-50 border border-washi-shrine-200">
+            <span class="w-6 h-6 shrink-0 rounded-full bg-torii-600 text-white text-xs font-bold flex items-center justify-center mt-0.5">3</span>
+            <div>
+              <h3 class="text-sm font-bold text-ink-900">即時關鍵字高亮搜尋</h3>
+              <p class="text-xs text-ink-700/85 mt-0.5 leading-relaxed">可搜尋神社名、市町村或祈願主題（如「一宮」、「財運」、「鳥居」），相符字詞會自動以淺紅底高亮顯示。</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-washi-shrine-50 border border-washi-shrine-200">
+            <span class="w-6 h-6 shrink-0 rounded-full bg-torii-600 text-white text-xs font-bold flex items-center justify-center mt-0.5">4</span>
+            <div>
+              <h3 class="text-sm font-bold text-ink-900">都道府縣快選與雙檢視切換</h3>
+              <p class="text-xs text-ink-700/85 mt-0.5 leading-relaxed">可依單一縣市或「已參拜／未參拜／願望」篩選，並可自由切換「卡片」與「表格」兩種瀏覽排版。</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-washi-shrine-50 border border-washi-shrine-200">
+            <span class="w-6 h-6 shrink-0 rounded-full bg-torii-600 text-white text-xs font-bold flex items-center justify-center mt-0.5">5</span>
+            <div>
+              <h3 class="text-sm font-bold text-ink-900">簡易版日本方格導航地圖</h3>
+              <p class="text-xs text-ink-700/85 mt-0.5 leading-relaxed">點擊「日本地圖」可展開依日本列島方位排列的47縣方格，點擊任一方格即可快速跳轉至該縣清單。</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-washi-shrine-50 border border-washi-shrine-200">
+            <span class="w-6 h-6 shrink-0 rounded-full bg-torii-600 text-white text-xs font-bold flex items-center justify-center mt-0.5">6</span>
+            <div>
+              <h3 class="text-sm font-bold text-ink-900">自訂新增神社</h3>
+              <p class="text-xs text-ink-700/85 mt-0.5 leading-relaxed">若搜尋不到特定神社，可點擊此按鈕（或各縣右上角「＋新增」），填寫名稱、標籤與筆記後永久保存於本機。</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-washi-shrine-50 border border-washi-shrine-200">
+            <span class="w-6 h-6 shrink-0 rounded-full bg-torii-600 text-white text-xs font-bold flex items-center justify-center mt-0.5">7</span>
+            <div>
+              <h3 class="text-sm font-bold text-ink-900">御朱印參拜打卡與願望收藏</h3>
+              <p class="text-xs text-ink-700/85 mt-0.5 leading-relaxed">點擊「標記參拜」會立刻在卡片右上角蓋上紅色「參拜御朱印」印章；點擊「想去」則加入願望清單。</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-washi-shrine-50 border border-washi-shrine-200">
+            <span class="w-6 h-6 shrink-0 rounded-full bg-torii-600 text-white text-xs font-bold flex items-center justify-center mt-0.5">8</span>
+            <div>
+              <h3 class="text-sm font-bold text-ink-900">自訂項目管理與 Google 地圖導航</h3>
+              <p class="text-xs text-ink-700/85 mt-0.5 leading-relaxed">自訂神社皆附有「自訂」標籤與「刪除」按鈕；每張卡片右下角點擊「地圖 ↗」即可開啟 Google Maps 定位。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ==================== 雙向高亮互動腳本（作用域限定於 #merged-page-2） ==================== -->
+  <script>
+    (() => {
+      "use strict";
+
+      try {
+        const page2 = document.getElementById("merged-page-2");
+        if (!page2) return;
+
+        /**
+         * 同步高亮指定 syncKey 的圓形編號標記、模擬介面區域與右側說明卡片
+         */
+        function setHighlight(moduleEl, syncKey) {
+          if (!moduleEl) return;
+          moduleEl.querySelectorAll("[data-sync]").forEach((el) => {
+            const isMatch = Boolean(syncKey) && el.dataset.sync === syncKey;
+            el.classList.toggle("is-active", isMatch);
+          });
+        }
+
+        page2.querySelectorAll("[data-module]").forEach((moduleEl) => {
+          const interactiveEls = moduleEl.querySelectorAll(".hotspot-pin, .step-item");
+
+          interactiveEls.forEach((el) => {
+            const key = el.dataset.sync;
+
+            // 滑鼠移過時同步高亮
+            el.addEventListener("mouseenter", () => setHighlight(moduleEl, key));
+            el.addEventListener("mouseleave", () => {
+              if (moduleEl.dataset.pinnedSync) {
+                setHighlight(moduleEl, moduleEl.dataset.pinnedSync);
+              } else {
+                setHighlight(moduleEl, "");
+              }
+            });
+
+            // 點擊時鎖定高亮，方便手機與桌機使用者對照閱讀
+            el.addEventListener("click", () => {
+              if (moduleEl.dataset.pinnedSync === key) {
+                delete moduleEl.dataset.pinnedSync;
+                setHighlight(moduleEl, "");
+              } else {
+                moduleEl.dataset.pinnedSync = key;
+                setHighlight(moduleEl, key);
+              }
+            });
+          });
+        });
+      } catch (err) {
+        console.error("雙向高亮互動初始化失敗：", err);
+      }
+    })();
+  </script>
+</body>
+</html>
