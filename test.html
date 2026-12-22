@@ -105,6 +105,14 @@
       flex: 0 0 auto;
       border-radius: 50%;
     }
+    #season-effects-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
+    .season-settings-overlay { position: fixed; inset: 0; z-index: 260; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(35,31,32,.45); }
+    .season-settings-overlay.open { display: flex; }
+    .season-settings-panel { width: min(420px, 100%); padding: 22px; border: 1px solid var(--border-hairline); border-radius: 18px; background: var(--bg-card); box-shadow: var(--shadow-lg); }
+    .season-settings-panel h2 { margin: 0 0 8px; font-size: 1.1rem; }
+    .season-settings-panel p { margin: 0 0 16px; color: var(--ink-secondary); font-size: .88rem; line-height: 1.55; }
+    .season-settings-panel select { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--border-hairline); border-radius: 10px; background: #fff; color: var(--ink-primary); }
+    .season-settings-actions { display: flex; justify-content: flex-end; margin-top: 16px; }
 
     .btn {
       display: inline-flex;
@@ -2454,6 +2462,7 @@
           <button type="button" class="dropdown-item" id="act-load-demo">✨ 載入範例</button>
           <button type="button" class="dropdown-item" id="act-open-shopping">🛍️ 常用採購資料庫</button>
           <button type="button" class="dropdown-item" id="act-open-help">📖 使用說明</button>
+          <button type="button" class="dropdown-item" id="act-season-settings">🌸 季節動畫設定</button>
           <div class="dropdown-divider"></div>
           <button type="button" class="dropdown-item" id="act-backup">💾 備份紀錄</button>
           <button type="button" class="dropdown-item" id="act-restore">📂 還原紀錄</button>
@@ -2467,6 +2476,27 @@
     </div>
   </header>
 
+  <canvas id="season-effects-canvas" aria-hidden="true"></canvas>
+  <div class="season-settings-overlay" id="season-settings-backdrop" role="dialog" aria-modal="true" aria-labelledby="season-settings-title">
+    <section class="season-settings-panel">
+      <h2 id="season-settings-title">季節動畫</h2>
+      <p>自動模式依裝置日期切換。秋季可手動選擇初紅、見頃或落葉；效果以半透明方式呈現，不會遮擋操作。</p>
+      <label for="season-effect-mode">顯示模式</label>
+      <select id="season-effect-mode">
+        <option value="auto">依日期自動</option>
+        <option value="sakura">春季・櫻花（3～4 月）</option>
+        <option value="hydrangea">春季・繡球花（5 月）</option>
+        <option value="summer">夏季・斜陽與綠葉</option>
+        <option value="ginkgo">秋季・銀杏（9～10 月上旬）</option>
+        <option value="maple-early">秋季・初紅</option>
+        <option value="maple-peak">秋季・見頃</option>
+        <option value="maple-fall">秋季・落葉</option>
+        <option value="winter">冬季・雪景</option>
+        <option value="off">關閉動畫</option>
+      </select>
+      <div class="season-settings-actions"><button type="button" class="btn btn-dark" id="season-settings-done">完成</button></div>
+    </section>
+  </div>
   <!-- ==================== Main Map Workspace ==================== -->
   <main class="workspace" id="map-workspace">
     <div class="map-stage" id="map-stage">
@@ -3004,6 +3034,213 @@
   </div>
   <input type="file" id="json-import-input" accept=".json,application/json" style="display:none;" />
   <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById("season-effects-canvas");
+      const ctx = canvas.getContext("2d");
+      const select = document.getElementById("season-effect-mode");
+      const backdrop = document.getElementById("season-settings-backdrop");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const STORAGE_KEY = "jp47_season_effect_mode_v1";
+      let mode = localStorage.getItem(STORAGE_KEY) || "auto";
+      let effect = "winter";
+      let width = 1, height = 1, dpr = 1, lastTime = 0, elapsed = 0, carpet = 0;
+      let particles = [];
+
+      function seasonalMode() {
+        if (mode !== "auto") return mode;
+        const now = new Date(), month = now.getMonth() + 1, day = now.getDate();
+        if (month >= 3 && month <= 4) return "sakura";
+        if (month === 5) return "hydrangea";
+        if (month >= 6 && month <= 8) return "summer";
+        if (month === 9 || (month === 10 && day <= 20)) return "ginkgo";
+        if (month === 10 || month === 11) {
+          if (month === 10) return "maple-early";
+          return day <= 10 ? "maple-peak" : "maple-fall";
+        }
+        return "winter";
+      }
+      function createParticle(initial = false) {
+        const kind = effect === "sakura" ? "petal" : effect === "ginkgo" ? "ginkgo" : effect.startsWith("maple-") ? "maple" : effect === "summer" ? "leaf" : "snow";
+        return { kind, x: Math.random() * width, y: initial ? Math.random() * height : -Math.random() * height * .18,
+          size: kind === "snow" ? 1.8 + Math.random() * 5.5 : 7 + Math.random() * 10,
+          speed: kind === "snow" ? 16 + Math.random() * 36 : 20 + Math.random() * 34,
+          sway: Math.random() * Math.PI * 2, spin: Math.random() * Math.PI * 2,
+          turn: (Math.random() - .5) * 2.2, tone: Math.floor(Math.random() * 3), alpha: kind === "snow" ? .25 + Math.random() * .42 : .3 + Math.random() * .35 };
+      }
+      function resetEffect() {
+        const next = seasonalMode();
+        if (next === effect && particles.length) return;
+        effect = next; carpet = 0; elapsed = 0;
+        const count = effect === "off" || effect === "hydrangea" ? 0 : effect === "summer" ? 13 : effect === "winter" ? 48 : 34;
+        particles = Array.from({ length: count }, () => createParticle(true));
+      }
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth; height = window.innerHeight;
+        canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        resetEffect();
+      }
+      function drawPetal(p) {
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.spin);
+        ctx.globalAlpha = p.alpha; ctx.fillStyle = Math.sin(p.spin * 2) > 0 ? "#fff4f6" : "#efb7c4";
+        ctx.beginPath(); ctx.ellipse(0, 0, p.size * .48, p.size * .85, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      function drawGinkgo(p) {
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.spin); ctx.globalAlpha = p.alpha; ctx.fillStyle = "#e7b933";
+        ctx.beginPath(); ctx.moveTo(0, p.size * .75); ctx.quadraticCurveTo(-p.size * .2, p.size * .1, -p.size * .9, -p.size * .32);
+        ctx.quadraticCurveTo(-p.size * .6, -p.size * 1.05, 0, -p.size * .48); ctx.quadraticCurveTo(p.size * .6, -p.size * 1.05, p.size * .9, -p.size * .32);
+        ctx.quadraticCurveTo(p.size * .2, p.size * .1, 0, p.size * .75); ctx.fill(); ctx.restore();
+      }
+      function drawMaple(p) {
+        const colors = effect === "maple-early" ? ["#b8a84a", "#d99b3b", "#bf7250"] : effect === "maple-peak" ? ["#d7432e", "#e36c35", "#d7a33a"] : ["#9f2c27", "#c83b2d", "#7c2927"];
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.spin); ctx.globalAlpha = p.alpha; ctx.fillStyle = colors[p.tone];
+        const s = p.size * .75; ctx.beginPath(); ctx.moveTo(0, s); ctx.lineTo(-s*.18, s*.38); ctx.lineTo(-s*.85, s*.52); ctx.lineTo(-s*.55, s*.05); ctx.lineTo(-s, -s*.1); ctx.lineTo(-s*.38, -s*.22); ctx.lineTo(-s*.55, -s*.9); ctx.lineTo(0, -s*.48); ctx.lineTo(s*.55, -s*.9); ctx.lineTo(s*.38, -s*.22); ctx.lineTo(s, -s*.1); ctx.lineTo(s*.55, s*.05); ctx.lineTo(s*.85, s*.52); ctx.lineTo(s*.18, s*.38); ctx.closePath(); ctx.fill(); ctx.restore();
+      }
+      function drawLeaf(p) {
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.spin); ctx.globalAlpha = p.alpha; ctx.fillStyle = "#4c8b50";
+        ctx.beginPath(); ctx.moveTo(0, p.size); ctx.quadraticCurveTo(-p.size*1.3, -p.size*.4, 0, -p.size); ctx.quadraticCurveTo(p.size*1.2, -p.size*.3, 0, p.size); ctx.fill(); ctx.restore();
+      }
+      function drawSnow(p) {
+        ctx.save(); ctx.globalAlpha = p.alpha; ctx.shadowColor = "#fff"; ctx.shadowBlur = p.size * .8; ctx.fillStyle = "#fff";
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size * .48, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+      function drawCarpet() {
+        if (carpet <= 0) return;
+        let color = effect === "sakura" ? "rgba(230,153,174,.20)" : effect === "ginkgo" ? "rgba(224,176,43,.24)" : effect === "winter" ? "rgba(184,211,232,.48)" : effect.startsWith("maple-") ? "rgba(132,91,61,.30)" : "rgba(191,60,43,.25)";
+        ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0, height);
+        for (let x = 0; x <= width + 20; x += 20) ctx.lineTo(x, height - carpet + Math.sin(x * .025 + elapsed) * 3);
+        ctx.lineTo(width, height); ctx.closePath(); ctx.fill();
+        if (effect === "winter") {
+          const snowGlow = ctx.createLinearGradient(0, height-carpet, 0, height);
+          snowGlow.addColorStop(0, "rgba(220,237,250,.32)"); snowGlow.addColorStop(1, "rgba(162,198,225,.34)");
+          ctx.fillStyle = snowGlow; ctx.fill();
+        }
+      }
+      function drawSeasonTree() {
+        if (effect !== "sakura" && effect !== "ginkgo") return;
+        const growth = Math.min(1, carpet / Math.max(22, height * .045));
+        if (growth <= .02) return;
+        const treeHeight = Math.min(height * .42, 330), x = width * (effect === "sakura" ? .22 : .77), base = height - carpet + 5;
+        const narrow = Math.min(1, width / (treeHeight * 1.35));
+        ctx.save(); ctx.translate(x, base); ctx.scale(growth * narrow, growth); ctx.globalAlpha = .62; ctx.lineCap = "round";
+        ctx.strokeStyle = effect === "sakura" ? "#725044" : "#765d3b";
+        if (effect === "sakura") {
+          ctx.lineWidth = treeHeight*.052; ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(-treeHeight*.08,-treeHeight*.22,treeHeight*.08,-treeHeight*.37,-treeHeight*.03,-treeHeight*.55); ctx.bezierCurveTo(-treeHeight*.16,-treeHeight*.72,treeHeight*.11,-treeHeight*.84,treeHeight*.04,-treeHeight); ctx.stroke();
+          const branches = [[-.03,-.55,-.30,-.78],[-.04,-.62,.27,-.83],[.01,-.72,-.24,-.96],[.03,-.80,.31,-.95],[-.06,-.45,-.37,-.59],[.02,-.51,.37,-.68]];
+          ctx.lineWidth = treeHeight*.018;
+          for (const [sx,sy,ex,ey] of branches) { ctx.beginPath(); ctx.moveTo(sx*treeHeight,sy*treeHeight); ctx.quadraticCurveTo(ex*treeHeight*.45,(sy+ey)*treeHeight*.52,ex*treeHeight,ey*treeHeight); ctx.stroke(); }
+          const clusters = [[-.31,-.79],[-.23,-.90],[-.12,-.98],[.03,-1],[.19,-.96],[.31,-.88],[.37,-.70],[-.38,-.59],[.34,-.60],[-.20,-.68],[.23,-.80],[-.04,-.84]];
+          clusters.forEach(([cx,cy],i) => { for (let j=0;j<7;j++) { const a=j*2.399+i*.7, r=treeHeight*(.018+(j%3)*.009); ctx.fillStyle=(i+j)%4===0?"rgba(255,239,243,.96)":"rgba(232,157,178,.9)"; ctx.beginPath(); ctx.arc((cx+Math.cos(a)*.045)*treeHeight,(cy+Math.sin(a)*.035)*treeHeight,r,0,Math.PI*2); ctx.fill(); } });
+        } else {
+          ctx.lineWidth = treeHeight*.045; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-treeHeight*.78); ctx.stroke();
+          ctx.lineWidth = treeHeight*.018;
+          for (const [sy,span] of [[-.28,.23],[-.43,.31],[-.57,.34],[-.70,.27]]) { ctx.beginPath(); ctx.moveTo(0,sy*treeHeight); ctx.quadraticCurveTo(-span*.42*treeHeight,(sy-.1)*treeHeight,-span*treeHeight,(sy-.19)*treeHeight); ctx.moveTo(0,sy*treeHeight); ctx.quadraticCurveTo(span*.42*treeHeight,(sy-.1)*treeHeight,span*treeHeight,(sy-.19)*treeHeight); ctx.stroke(); }
+          const crown = [[0,-.91,.13],[-.20,-.83,.13],[.20,-.84,.14],[-.30,-.69,.12],[.30,-.70,.13],[-.13,-.63,.14],[.12,-.65,.14],[0,-.76,.15]];
+          crown.forEach(([cx,cy,r],i) => { ctx.fillStyle=i%2?"rgba(240,194,43,.88)":"rgba(250,211,58,.92)"; ctx.beginPath(); ctx.ellipse(cx*treeHeight,cy*treeHeight,r*treeHeight,r*treeHeight*.72,(i%3-.8)*.25,0,Math.PI*2); ctx.fill(); });
+          for (let i=0;i<78;i++) { const a=i*2.399, ring=.13+(i%9)*.022, cx=Math.cos(a)*ring*treeHeight*1.75, cy=-treeHeight*(.78+Math.sin(a)*ring*.8); ctx.save(); ctx.translate(cx,cy); ctx.rotate(a); ctx.fillStyle=i%4?"rgba(229,177,32,.88)":"rgba(249,211,57,.94)"; ctx.beginPath(); ctx.moveTo(0,treeHeight*.026); ctx.quadraticCurveTo(-treeHeight*.04,-treeHeight*.018,0,-treeHeight*.036); ctx.quadraticCurveTo(treeHeight*.04,-treeHeight*.018,0,treeHeight*.026); ctx.fill(); ctx.restore(); }
+        }
+        ctx.restore();
+      }
+      function drawBirds() {
+        if (effect !== "sakura") return;
+        const cycle = (elapsed % 46) / 46;
+        if (cycle > .34) return;
+        const count = cycle < .12 ? 2 : 1;
+        for (let i = 0; i < count; i++) {
+          const x = width * (.96 - cycle * 1.1) - i * 24, y = height * (.12 + i * .035) + Math.sin(elapsed * .8 + i) * 4;
+          ctx.strokeStyle = "rgba(60,48,47,.5)"; ctx.lineWidth = 1.5; ctx.beginPath();
+          ctx.moveTo(x - 7, y); ctx.quadraticCurveTo(x - 3, y - 5, x, y); ctx.quadraticCurveTo(x + 4, y - 5, x + 8, y); ctx.stroke();
+        }
+      }
+      function drawSunlight() {
+        if (effect !== "summer") return;
+        const now = new Date(), minutes = now.getHours()*60 + now.getMinutes() + now.getSeconds()/60;
+        const dayProgress = Math.max(0, Math.min(1, (minutes - 360) / 720));
+        const sunX = width * (.9 - dayProgress * .8), angle = (dayProgress - .5) * 1.15;
+        const pulse = .72 + Math.sin(elapsed * .22) * .08, daylight = Math.max(.12, Math.sin(Math.PI * dayProgress));
+        const glow = ctx.createRadialGradient(sunX, 0, 4, sunX, height * .04, Math.min(width, height) * .58);
+        glow.addColorStop(0, `rgba(255,211,108,${.22 * pulse * daylight})`); glow.addColorStop(1, "rgba(255,211,108,0)");
+        ctx.fillStyle = glow; ctx.fillRect(0, 0, width, height * .68);
+        const endX = sunX + Math.sin(angle) * width * .62, beam = ctx.createLinearGradient(sunX, 0, endX, height * .72);
+        beam.addColorStop(0, `rgba(255,224,142,${.13 * daylight})`); beam.addColorStop(1, "rgba(255,224,142,0)");
+        ctx.fillStyle = beam; ctx.beginPath(); ctx.moveTo(sunX - width*.08, 0); ctx.lineTo(sunX + width*.08, 0); ctx.lineTo(endX + width*.11, height*.72); ctx.lineTo(endX - width*.11, height*.72); ctx.closePath(); ctx.fill();
+      }
+      function drawHydrangea() {
+        if (effect !== "hydrangea") return;
+        const bloom = Math.min(1, elapsed / 22), count = Math.max(7, Math.min(24, Math.ceil(width / 58)));
+        for (let i = 0; i < count; i++) {
+          const x = width * (i + .5) / count, heightVar = 42 + ((i * 37) % 91), sway = Math.sin(elapsed * .45 + i * .8) * 5;
+          const top = height - 5 - heightVar * bloom;
+          ctx.save(); ctx.globalAlpha = .72; ctx.strokeStyle = "rgba(65,112,72,.65)"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(x, height + 2); ctx.quadraticCurveTo(x + sway, height - heightVar*.5*bloom, x + sway, top); ctx.stroke();
+          ctx.fillStyle = "rgba(72,126,77,.46)";
+          ctx.beginPath(); ctx.ellipse(x - 10, height - heightVar*.34*bloom, 13, 5, -.35, 0, Math.PI*2); ctx.ellipse(x + 10, height - heightVar*.52*bloom, 14, 5, .35, 0, Math.PI*2); ctx.fill();
+          const colors = ["rgba(190,177,226,.78)", "rgba(173,196,224,.8)", "rgba(225,190,218,.78)", "rgba(190,211,228,.8)"];
+          for (let j = 0; j < 25; j++) {
+            const a = j * 2.399, radius = (5 + (j % 5) * 3) * bloom, px = x + sway + Math.cos(a)*radius, py = top + Math.sin(a)*radius;
+            ctx.fillStyle = colors[(i + j) % colors.length]; ctx.beginPath(); ctx.arc(px, py, (3.5 + (j % 3)) * bloom, 0, Math.PI*2); ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+      function drawSnowmen() {
+        if (effect !== "winter") return;
+        const threshold = Math.max(10, height * .022), count = Math.min(10, Math.floor(carpet / threshold));
+        for (let i = 0; i < count; i++) {
+          const x = width * (i + 1) / 11, base = height - carpet + 3, r = Math.min(18, width / 27) * (.58 + ((i * 5) % 7) * .075), grow = Math.min(1, carpet / ((i + 1) * threshold));
+          ctx.save(); ctx.globalAlpha = .75; ctx.fillStyle = "#fff"; ctx.strokeStyle = "rgba(135,157,169,.55)"; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(x, base - r*.55, r*grow, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(x, base - r*1.8, r*.68*grow, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#59616a"; ctx.beginPath(); ctx.arc(x-r*.22, base-r*1.85, 1.1, 0, Math.PI*2); ctx.arc(x+r*.22, base-r*1.85, 1.1, 0, Math.PI*2); ctx.fill();
+          ctx.restore();
+        }
+      }
+      function render(time) {
+        if (document.hidden) { requestAnimationFrame(render); return; }
+        const dt = lastTime ? Math.min(.05, (time - lastTime) / 1000) : .016; lastTime = time;
+        elapsed += dt;
+        const next = seasonalMode();
+        if (next !== effect) resetEffect();
+        ctx.clearRect(0, 0, width, height);
+        if (effect !== "off") {
+          drawSunlight();
+          if (effect === "winter") carpet = Math.min(height * .23, carpet + dt * .42);
+          if (effect === "sakura" || effect === "ginkgo") carpet = Math.min(height * .075, carpet + dt * .16);
+          const motion = reducedMotion.matches ? .08 : 1;
+          for (const p of particles) {
+            p.sway += dt * .8; p.spin += p.turn * dt * motion;
+            p.x += (Math.sin(p.sway) * (p.kind === "snow" ? 12 : 22) + (effect === "sakura" ? 18 : 0)) * dt * motion;
+            p.y += p.speed * dt * motion;
+            if (p.y >= height - carpet) {
+              if (effect === "winter") carpet = Math.min(height * .23, carpet + .7);
+              else carpet = Math.min(height * .075, carpet + .45);
+              Object.assign(p, createParticle(false));
+            }
+            if (p.x < -30) p.x = width + 20; if (p.x > width + 30) p.x = -20;
+            if (p.kind === "petal") drawPetal(p); else if (p.kind === "ginkgo") drawGinkgo(p); else if (p.kind === "maple") drawMaple(p); else if (p.kind === "leaf") drawLeaf(p); else drawSnow(p);
+          }
+          drawCarpet(); drawSeasonTree(); drawBirds(); drawHydrangea(); drawSnowmen();
+        }
+        requestAnimationFrame(render);
+      }
+      select.value = mode;
+      document.getElementById("act-season-settings").addEventListener("click", () => {
+        document.getElementById("header-dropdown").classList.remove("open");
+        select.value = mode; backdrop.classList.add("open");
+      });
+      document.getElementById("season-settings-done").addEventListener("click", () => {
+        mode = select.value; localStorage.setItem(STORAGE_KEY, mode); resetEffect(); backdrop.classList.remove("open");
+      });
+      backdrop.addEventListener("click", e => { if (e.target === backdrop) backdrop.classList.remove("open"); });
+      document.addEventListener("keydown", e => { if (e.key === "Escape") backdrop.classList.remove("open"); });
+      window.addEventListener("resize", resize);
+      resize(); requestAnimationFrame(render);
+    })();
+  </script>
 
   <script>
     (() => {
