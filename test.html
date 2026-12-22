@@ -2483,16 +2483,16 @@
       <p>自動模式依裝置日期切換。秋季可手動選擇初紅、見頃或落葉；效果以半透明方式呈現，不會遮擋操作。</p>
       <label for="season-effect-mode">顯示模式</label>
       <select id="season-effect-mode">
-        <option value="auto">依日期自動</option>
+        <option value="auto">依日期自動（依裝置月份）</option>
         <option value="sakura">春季・櫻花（3～4 月）</option>
         <option value="hydrangea">春季・繡球花（5 月）</option>
-        <option value="summer">夏季・斜陽與綠葉</option>
-        <option value="ginkgo">秋季・銀杏（9～10 月上旬）</option>
-        <option value="maple-early">秋季・初紅</option>
-        <option value="maple-peak">秋季・見頃</option>
-        <option value="maple-fall">秋季・落葉</option>
-        <option value="winter">冬季・雪景</option>
-        <option value="off">關閉動畫</option>
+        <option value="summer">夏季・斜陽與綠葉（6～8 月）</option>
+        <option value="ginkgo">秋季・銀杏（9 月～10 月 20 日）</option>
+        <option value="maple-early">秋季・初紅（10 月 21～31 日）</option>
+        <option value="maple-peak">秋季・見頃（11 月 1～10 日）</option>
+        <option value="maple-fall">秋季・落葉（11 月 11～30 日）</option>
+        <option value="winter">冬季・雪景（12～2 月）</option>
+        <option value="off">關閉動畫（全年）</option>
       </select>
       <div class="season-settings-actions"><button type="button" class="btn btn-dark" id="season-settings-done">完成</button></div>
     </section>
@@ -3098,7 +3098,16 @@
       function drawMaple(p) {
         const colors = effect === "maple-early" ? ["#b8a84a", "#d99b3b", "#bf7250"] : effect === "maple-peak" ? ["#d7432e", "#e36c35", "#d7a33a"] : ["#9f2c27", "#c83b2d", "#7c2927"];
         ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.spin); ctx.globalAlpha = p.alpha; ctx.fillStyle = colors[p.tone];
-        const s = p.size * .75; ctx.beginPath(); ctx.moveTo(0, s); ctx.lineTo(-s*.18, s*.38); ctx.lineTo(-s*.85, s*.52); ctx.lineTo(-s*.55, s*.05); ctx.lineTo(-s, -s*.1); ctx.lineTo(-s*.38, -s*.22); ctx.lineTo(-s*.55, -s*.9); ctx.lineTo(0, -s*.48); ctx.lineTo(s*.55, -s*.9); ctx.lineTo(s*.38, -s*.22); ctx.lineTo(s, -s*.1); ctx.lineTo(s*.55, s*.05); ctx.lineTo(s*.85, s*.52); ctx.lineTo(s*.18, s*.38); ctx.closePath(); ctx.fill(); ctx.restore();
+        const s = p.size * .78;
+        ctx.beginPath();
+        ctx.moveTo(0, s*1.02); ctx.lineTo(-s*.08, s*.57); ctx.lineTo(-s*.27, s*.70); ctx.lineTo(-s*.23, s*.42);
+        ctx.lineTo(-s*.62, s*.59); ctx.lineTo(-s*.47, s*.27); ctx.lineTo(-s*.96, s*.12); ctx.lineTo(-s*.61, -s*.08);
+        ctx.lineTo(-s*.78, -s*.53); ctx.lineTo(-s*.36, -s*.39); ctx.lineTo(-s*.17, -s*1.02); ctx.lineTo(0, -s*.52);
+        ctx.lineTo(s*.34, -s*.84); ctx.lineTo(s*.34, -s*.38); ctx.lineTo(s*.91, -s*.50); ctx.lineTo(s*.63, -s*.08);
+        ctx.lineTo(s*.96, s*.17); ctx.lineTo(s*.48, s*.32); ctx.lineTo(s*.60, s*.68); ctx.lineTo(s*.15, s*.55); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "rgba(105,49,39,.42)"; ctx.lineWidth = Math.max(0.7, s*.055); ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(0,s*.92); ctx.lineTo(0,-s*.65); ctx.moveTo(0,s*.22); ctx.lineTo(-s*.72,-s*.28); ctx.moveTo(0,s*.05); ctx.lineTo(s*.72,-s*.27); ctx.moveTo(0,-s*.27); ctx.lineTo(-s*.39,-s*.66); ctx.moveTo(0,-s*.39); ctx.lineTo(s*.35,-s*.66); ctx.stroke();
+        ctx.restore();
       }
       function drawLeaf(p) {
         ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.spin); ctx.globalAlpha = p.alpha; ctx.fillStyle = "#4c8b50";
