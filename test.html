@@ -6765,6 +6765,10 @@
         const waterMenuBtn = document.getElementById("btn-open-water-pages");
         waterMenuBtn.onclick = e => {
           e.stopPropagation();
+          document.getElementById("season-page-menu").classList.remove("open");
+          document.getElementById("btn-open-season-pages").setAttribute("aria-expanded", "false");
+          document.getElementById("header-dropdown").classList.remove("open");
+          document.getElementById("btn-menu-toggle").setAttribute("aria-expanded", "false");
           const open = waterMenu.classList.toggle("open");
           waterMenuBtn.setAttribute("aria-expanded", String(open));
         };
@@ -6783,6 +6787,10 @@
         const seasonMenuBtn = document.getElementById("btn-open-season-pages");
         seasonMenuBtn.onclick = e => {
           e.stopPropagation();
+          waterMenu.classList.remove("open");
+          waterMenuBtn.setAttribute("aria-expanded", "false");
+          document.getElementById("header-dropdown").classList.remove("open");
+          document.getElementById("btn-menu-toggle").setAttribute("aria-expanded", "false");
           const open = seasonMenu.classList.toggle("open");
           seasonMenuBtn.setAttribute("aria-expanded", String(open));
         };
@@ -6861,11 +6869,17 @@
         const dropdown = document.getElementById("header-dropdown");
         document.getElementById("btn-menu-toggle").onclick = (e) => {
           e.stopPropagation();
-          dropdown.classList.toggle("open");
+          waterMenu.classList.remove("open");
+          waterMenuBtn.setAttribute("aria-expanded", "false");
+          seasonMenu.classList.remove("open");
+          seasonMenuBtn.setAttribute("aria-expanded", "false");
+          const open = dropdown.classList.toggle("open");
+          e.currentTarget.setAttribute("aria-expanded", String(open));
         };
         document.addEventListener("click", (e) => {
           if (!e.target.closest(".dropdown-wrap")) {
             dropdown.classList.remove("open");
+            document.getElementById("btn-menu-toggle").setAttribute("aria-expanded", "false");
           }
         });
 
